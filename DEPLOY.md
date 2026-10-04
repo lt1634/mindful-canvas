@@ -9,43 +9,77 @@ python3 -m http.server 8080
 
 手機與電腦同一 WiFi，開啟 `http://<你的電腦IP>:8080`
 
-## GitHub Pages（推薦校內 QR 測試）
+## Vercel（正式部署 · 推薦校內 QR 測試）
 
-### 1. 建立 GitHub 倉庫
+> **2026-10-04 修正：原本呢度教 GitHub Pages，但嗰條路行唔通，已改為 Vercel。**
+> 兩個原因：
+>
+> 1. **GitHub Pages 免費版只支援 public repo** — 本 repo 係 `private`，開咗 Pages 都只會返回 `Site not found`。
+> 2. **GitHub Pages 係純靜態，跑唔到 `api/feedback.js`** — 反饋問卷會死。
+>
+> Vercel 兩個問題都冇：repo 可以保持 private，serverless function 照跑。
+
+### 1. 一條指令部署
 
 ```bash
 cd /Users/newmac/Desktop/mindful-canvas
-git init   # 若尚未初始化
-git add index.html manifest.json sw.js icon-192.png icon-512.png CHANGELOG.md FEEDBACK.md CODEX_CONTEXT.md DEPLOY.md PLAN.md BRAND.md HABITS.md
-git commit -m "Mindful Canvas v1.4 — 校內測試就緒"
+vercel deploy --prod --yes
 ```
 
-在 GitHub 建立新 repo（例如 `mindful-canvas`），然後：
+前置條件（已齊）：
+
+- `vercel` CLI 已登入（`vercel whoami` 應顯示帳號）
+- `.vercel/project.json` 已 link 到 project `mindful-canvas`
+
+輸出最後會見到：
+
+```
+▲ Aliased  https://mindful-canvas-nine.vercel.app
+```
+
+**呢條就係 QR 要用嘅網址。**
+
+### 2. ⚠️ vercel.json 唔可以加 `builds` / `routes`
+
+`vercel.json` 只准保持：
+
+```json
+{
+  "version": 2
+}
+```
+
+**原因：** 一旦寫入 `builds`，Vercel 就**唔會再用預設靜態檔服務**，只會 build 你指定嗰幾個檔案 —— 結果 `index.html`、`js/`、`css/`、`Songs/` 全部 404，只有 `/api/feedback` 響。呢個正係 2026-10-04 之前個站 404 嘅根因。
+
+部署時如見到 `WARNING! Due to builds existing in your configuration file...`，即係你又加咗落去。
+
+### 3. 驗證（deploy 完必做）
 
 ```bash
-git remote add origin https://github.com/<你的用戶名>/mindful-canvas.git
-git branch -M main
-git push -u origin main
+curl -s -o /dev/null -w '%{http_code}\n' https://mindful-canvas-nine.vercel.app/            # 應為 200
+curl -s -o /dev/null -w '%{http_code}\n' https://mindful-canvas-nine.vercel.app/js/app.js   # 應為 200
+curl -s -o /dev/null -w '%{http_code}\n' https://mindful-canvas-nine.vercel.app/api/feedback # 應為 200
 ```
 
-### 2. 啟用 Pages
+**三個唔係全部 200 就唔好出 QR。**
 
-1. GitHub repo → **Settings** → **Pages**
-2. Source：**Deploy from a branch**
-3. Branch：`main` / `/ (root)`
-4. Save
+### 4. QR Code
 
-幾分鐘後網址為：`https://<用戶名>.github.io/mindful-canvas/`
-
-### 3. QR Code
-
-用任意 QR 產生器，內容填入 Pages URL。學生掃碼即用。
+用任意 QR 產生器，內容填入上面嗰條 Vercel URL。學生掃碼即用。
 
 建議列印 A4：標題「覺知畫布 · 5 分鐘情緒出口」+ QR + 「非醫療工具，嚴重困擾請找老師」
 
+### 附：GitHub 點解唔得（留底，免得再試）
+
+repo `lt1634/mindful-canvas` 係 `private`，而你係**免費 plan**。GitHub 官方：
+
+> _"Can I host a private repository using GitHub Pages with a free personal GitHub account? **No**, GitHub Pages is only available for public repositories when using a free personal account."_
+
+而轉 public 會曝露 `PLAN.md`（22KB 商業企劃）、`Plan/*.gdoc`（商業企劃與投資資本 Master Plan）、`HABITS.md`，以及 4 條提到囡囡嘅 commit（共 119 條歷史）。**唔值得。**
+
 ## 學校內網備案
 
-若 GitHub Pages 被學校 WiFi 封鎖：
+若站台（Vercel）被學校 WiFi 封鎖：
 
 ```bash
 python3 -m http.server 8080 --bind 0.0.0.0
@@ -57,7 +91,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 
 - Android Chrome：選單 →「加到主畫面」
 - iOS Safari：分享 →「加入主畫面」
-- 需 HTTPS（GitHub Pages 已滿足）
+- 需 HTTPS（Vercel 已滿足）
 
 ## 檢查清單
 
@@ -75,7 +109,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 | 項目                       | iPhone | Android | 備註                           |
 | -------------------------- | ------ | ------- | ------------------------------ |
 | 手機型號 / 系統版本        |        |         |                                |
-| QR 掃碼能否開啟 Pages      |        |         | 若唔得，改用內網 `http.server` |
+| QR 掃碼能否開啟站台        |        |         | 若唔得，改用內網 `http.server` |
 | 自由畫布：斷筆 / lag       |        |         |                                |
 | 禪繞：第二筆留痕正常       |        |         | 重點測多筆觸控                 |
 | 禪繞：pointercancel 異常   |        |         |                                |
