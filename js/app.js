@@ -5254,9 +5254,16 @@ window.submitWelcomeFeedback = async function submitWelcomeFeedback() {
     // so it is sent only when a valid HTTPS endpoint is explicitly configured.
     const feedbackApiUrl = getWelcomeFeedbackApiUrl();
     if (feedbackApiUrl) {
+      // 2026-10-08 加固：帶 token（server 端配置 FEEDBACK_SECRET 先會 check）。
+      // 唔好唔記得 index.html 嘅 mindful-canvas-feedback-token meta tag 要同步。
+      const tokenMeta = document.querySelector('meta[name="mindful-canvas-feedback-token"]');
+      const headers = { "Content-Type": "application/json" };
+      if (tokenMeta && tokenMeta.content) {
+        headers["X-Feedback-Token"] = tokenMeta.content;
+      }
       fetch(feedbackApiUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           time: new Date().toISOString(),
           mode: "welcome",
