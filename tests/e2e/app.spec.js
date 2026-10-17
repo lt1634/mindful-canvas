@@ -120,9 +120,32 @@ test.describe("Mindful Canvas", () => {
     await expect(page.locator("#completeBtn")).toHaveText("Done →");
   });
 
-  test("saves welcome feedback locally without calling an unconfigured remote endpoint", async ({
+  test("saves welcome feedback locally and posts to configured remote endpoint", async ({
     page,
   }) => {
+    const feedbackRequests = [];
+    await page.route("**/api/feedback**", async (route) => {
+      feedbackRequests.push(route.request().url());
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true }),
+      });
+    });
+
+    await page.locator("#welcomeFeedbackComment").fill("測試回饋");
+    await page.locator("#welcomeFeedbackSubmit").click();
+
+    await expect(page.locator(".welcome-feedback-done")).toBeVisible();
+    await expect.poll(() => feedbackRequests.length).toBe(1);
+    expect(feedbackRequests[0]).toContain("/api/feedback");
+  });
+
+  test("saves welcome feedback locally without remote when API meta removed", async ({ page }) => {
+    await page.evaluate(() => {
+      document.querySelector('meta[name="mindful-canvas-feedback-api"]')?.remove();
+    });
+
     const feedbackRequests = [];
     page.on("request", (request) => {
       if (request.url().includes("/api/feedback")) feedbackRequests.push(request.url());
