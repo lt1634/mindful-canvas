@@ -28,19 +28,20 @@ export const en = {
   showcase: {
     zen: {
       title: "🪷 Zen Thangka",
-      desc: "Follow gentle prompts, stroke by stroke, to finish a mindful symbol",
-      cta: "Start creating →",
-      ariaLabel: "Zen Thangka: follow prompts to complete a mindful symbol",
+      desc: "One tap to start Lotus of Stillness. Trace the pale lines—about a minute.",
+      cta: "Start Lotus →",
+      ariaLabel: "Zen Thangka: one tap to start Lotus of Stillness",
+      moreTemplates: "More symbols",
     },
     sumi: {
       title: "🌊 Ink Marbling",
-      desc: "Colors flow and spread naturally — every piece is one of a kind",
+      desc: "Drop ink, then stir. The colour finds its own shape.",
       cta: "Start creating →",
       ariaLabel: "Ink Marbling: colors flow and spread naturally",
     },
     free: {
       title: "🎨 Free Canvas",
-      desc: "No rules — let inspiration flow freely",
+      desc: "Strokes slowly fade. Press Done when you want to keep one.",
       cta: "Start creating →",
       ariaLabel: "Free Canvas: no rules, inspiration flows freely",
     },
@@ -89,6 +90,9 @@ export const en = {
     ariaLabel: "Drawing canvas — release emotions with color",
     back: "← Back",
     complete: "Done →",
+    soundOn: "Sound on",
+    soundOff: "Muted",
+    soundAria: "Toggle ambient sound",
     titles: {
       free: "Free Canvas",
       zen: "Zen Thangka",
@@ -131,6 +135,8 @@ export const en = {
     eraserTitle: "Eraser",
     eraserAria: "Eraser",
     particles: "Particles",
+    clear: "Clear paper",
+    clearAria: "Clear the canvas and start again",
     toggleAria: "Collapse or expand tools",
   },
 
@@ -138,6 +144,7 @@ export const en = {
     drawingAlt: "Your artwork",
     terms: "Terms of Use",
     save: "Save card",
+    share: "Share",
     feedback: "Share feedback",
     home: "Back to home",
     safetyHome: "Back to home",
@@ -170,6 +177,7 @@ export const en = {
     sumiTap: "Tap the water to drop a dot of ink",
     shareDone: "Shared",
     saveDone: "Card saved",
+    paperCleared: "Paper cleared — you can draw again",
   },
 
   terms: {
@@ -361,8 +369,8 @@ export const en = {
     },
 
     picker: {
-      circle: "Easiest · 4 steps · Great for first-timers",
-      lotus: "Classic zen · 5 steps · Most visual",
+      circle: "Easiest · 4 steps",
+      lotus: "Classic zen · 5 steps · Great for first-timers",
       lotus_mantha: "Compassion lotus · 4 steps · Double-layer petals",
       spiral: "Follow your breath · 5 steps · Flowing feel",
       mandala: "Sacred mandala · 5 steps · Pro template",
