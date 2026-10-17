@@ -4184,6 +4184,8 @@ function resetCanvasState() {
 function startFreeMode() {
   appMode = "free";
   currentScene = "free";
+  if (typeof gtag === "function")
+    gtag("event", "template_selected", { template_id: "free" });
   resetCanvasState();
   setDefaultFreeBrushSize();
   setToolsCollapsed(false);
@@ -4202,6 +4204,8 @@ function startFreeMode() {
 function startSumiMode() {
   appMode = "sumi";
   currentScene = "sumi";
+  if (typeof gtag === "function")
+    gtag("event", "template_selected", { template_id: "sumi" });
   resetCanvasState();
   setCanvasModeUI("sumi");
   initSumiBar();
@@ -4219,6 +4223,8 @@ function startSumiMode() {
 
 function startZenMode(templateId) {
   if (!templateId || !ZEN_TEMPLATES[templateId]) templateId = "lotus";
+  if (typeof gtag === "function")
+    gtag("event", "template_selected", { template_id: templateId });
   zenTemplateId = templateId;
   zenStepIndex = 0;
   showZenTikseGrid = false;
@@ -4253,6 +4259,8 @@ function finishZenSession() {
   stopZenAmbience();
   strokeCount = Math.max(zenTouchStrokes.length, 1);
   document.getElementById("zenHint").textContent = t("zenPicker.hintDone");
+  if (typeof gtag === "function")
+    gtag("event", "canvas_completed", { template_id: zenTemplateId, mode: "zen" });
   setTimeout(() => generateCard(true), 200);
 }
 
@@ -4292,6 +4300,14 @@ function generateCard(force) {
   if (!force && appMode === "sumi" && sumiDrops.length === 0) {
     showToast(t("toast.sumiTap"));
     return;
+  }
+
+  // User pressed completeBtn (not finishZenSession force path) — avoid double-fire with zen auto-complete
+  if (!force && typeof gtag === "function") {
+    gtag("event", "canvas_completed", {
+      template_id: appMode === "zen" ? zenTemplateId : appMode || null,
+      mode: appMode,
+    });
   }
 
   // If zen mode and not yet finished, finalize it first
