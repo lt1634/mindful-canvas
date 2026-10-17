@@ -42,8 +42,15 @@ test.describe("Mindful Canvas", () => {
     await expect(page.locator("#canvasTitle")).toHaveText("自由畫布");
   });
 
-  test("zen card starts lotus guided mode in one tap", async ({ page }) => {
+  test("zen card opens picker; lotus is first and selectable", async ({ page }) => {
     await page.locator(".showcase-card.showcase-zen").click();
+    await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
+    await expect(page.getByRole("heading", { name: "選一個圖案跟住畫" })).toBeVisible();
+    await expect(page.locator(".zen-tpl-card")).toHaveCount(12);
+    await expect(page.locator(".zen-tpl-preview canvas")).toHaveCount(12);
+    await expect(page.locator(".zen-tpl-name").first()).toHaveText("靜心蓮");
+    await expect(page.locator(".showcase-more-zen")).toHaveCount(0);
+    await page.locator(".zen-tpl-card").first().click();
     await expect(page.locator("#canvasScreen")).toHaveClass(/active/);
     await expect(page.locator("#zenOverlay")).toBeVisible();
     await expect(page.locator("#canvasTitle")).toHaveText("禪繞唐卡");
@@ -52,13 +59,9 @@ test.describe("Mindful Canvas", () => {
     await expect(page.locator("#undoBtn")).toBeVisible();
   });
 
-  test("more templates opens zen picker then starts guided mode", async ({ page }) => {
-    await page.locator(".showcase-more-zen").click();
+  test("zen picker can start a non-lotus template", async ({ page }) => {
+    await page.locator(".showcase-card.showcase-zen").click();
     await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
-    await expect(page.getByRole("heading", { name: "選一個圖案跟住畫" })).toBeVisible();
-    await expect(page.locator(".zen-tpl-card")).toHaveCount(12);
-    await expect(page.locator(".zen-tpl-preview canvas")).toHaveCount(12);
-    await expect(page.locator(".zen-tpl-name").first()).toHaveText("靜心蓮");
     await page.locator(".zen-tpl-card").nth(1).click();
     await expect(page.locator("#canvasScreen")).toHaveClass(/active/);
     await expect(page.locator("#zenOverlay")).toBeVisible();
