@@ -4184,8 +4184,7 @@ function resetCanvasState() {
 function startFreeMode() {
   appMode = "free";
   currentScene = "free";
-  if (typeof gtag === "function")
-    gtag("event", "template_selected", { template_id: "free" });
+  if (typeof gtag === "function") gtag("event", "template_selected", { template_id: "free" });
   resetCanvasState();
   setDefaultFreeBrushSize();
   setToolsCollapsed(false);
@@ -4204,8 +4203,7 @@ function startFreeMode() {
 function startSumiMode() {
   appMode = "sumi";
   currentScene = "sumi";
-  if (typeof gtag === "function")
-    gtag("event", "template_selected", { template_id: "sumi" });
+  if (typeof gtag === "function") gtag("event", "template_selected", { template_id: "sumi" });
   resetCanvasState();
   setCanvasModeUI("sumi");
   initSumiBar();
@@ -4223,8 +4221,7 @@ function startSumiMode() {
 
 function startZenMode(templateId) {
   if (!templateId || !ZEN_TEMPLATES[templateId]) templateId = "lotus";
-  if (typeof gtag === "function")
-    gtag("event", "template_selected", { template_id: templateId });
+  if (typeof gtag === "function") gtag("event", "template_selected", { template_id: templateId });
   zenTemplateId = templateId;
   zenStepIndex = 0;
   showZenTikseGrid = false;
