@@ -309,31 +309,6 @@ body {
 .showcase-zen .showcase-cta {
   background: #e6b85c;
 }
-.showcase-zen-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-.showcase-more-zen {
-  align-self: center;
-  background: transparent;
-  border: none;
-  color: #a8a8b4;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  padding: 4px 10px;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.showcase-more-zen:hover,
-.showcase-more-zen:focus-visible {
-  color: #e6b85c;
-  outline: none;
-}
 .showcase-sumi {
   border-color: rgba(79, 195, 247, 0.35);
   box-shadow: inset 0 0 0 1px rgba(79, 195, 247, 0.08);

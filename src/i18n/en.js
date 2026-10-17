@@ -28,10 +28,9 @@ export const en = {
   showcase: {
     zen: {
       title: "🪷 Zen Thangka",
-      desc: "One tap to start Lotus of Stillness. Trace the pale lines—about a minute.",
-      cta: "Start Lotus →",
-      ariaLabel: "Zen Thangka: one tap to start Lotus of Stillness",
-      moreTemplates: "More symbols",
+      desc: "Follow gentle prompts, stroke by stroke, to finish a mindful symbol",
+      cta: "Start creating →",
+      ariaLabel: "Zen Thangka: follow prompts to complete a mindful symbol",
     },
     sumi: {
       title: "🌊 Ink Marbling",

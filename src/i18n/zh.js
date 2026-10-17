@@ -28,10 +28,9 @@ export const zh = {
   showcase: {
     zen: {
       title: "🪷 禪繞唐卡",
-      desc: "一鍵開始靜心蓮；跟住淺色線大約一分鐘畫完",
-      cta: "開始靜心蓮 →",
-      ariaLabel: "禪繞唐卡：一鍵開始靜心蓮",
-      moreTemplates: "更多圖騰",
+      desc: "跟隨提示，一筆一筆完成靜心圖騰",
+      cta: "開始創作 →",
+      ariaLabel: "禪繞唐卡：跟隨提示完成靜心圖騰",
     },
     sumi: {
       title: "🌊 墨流畫布",
