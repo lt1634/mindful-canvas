@@ -28,19 +28,20 @@ export const zh = {
   showcase: {
     zen: {
       title: "🪷 禪繞唐卡",
-      desc: "跟隨提示，一筆一筆完成靜心圖騰",
-      cta: "開始創作 →",
-      ariaLabel: "禪繞唐卡：跟隨提示完成靜心圖騰",
+      desc: "一鍵開始靜心蓮；跟住淺色線大約一分鐘畫完",
+      cta: "開始靜心蓮 →",
+      ariaLabel: "禪繞唐卡：一鍵開始靜心蓮",
+      moreTemplates: "更多圖騰",
     },
     sumi: {
       title: "🌊 墨流畫布",
-      desc: "顏色會自然流動擴散，創造獨一無二作品",
+      desc: "滴一滴墨，再攪一攪，顏色自己流開",
       cta: "開始創作 →",
       ariaLabel: "墨流畫布：顏色自然流動擴散",
     },
     free: {
       title: "🎨 自由畫布",
-      desc: "沒有規則，讓靈感自由流動",
+      desc: "筆觸會慢慢淡去。想留低就按完成",
       cta: "開始創作 →",
       ariaLabel: "自由畫布：沒有規則，靈感自由流動",
     },
@@ -88,6 +89,9 @@ export const zh = {
     ariaLabel: "繪畫畫布——用色彩釋放情緒",
     back: "← 返回",
     complete: "完成 →",
+    soundOn: "聲音開",
+    soundOff: "靜音",
+    soundAria: "開關環境聲音",
     titles: {
       free: "自由畫布",
       zen: "禪繞唐卡",
@@ -130,6 +134,8 @@ export const zh = {
     eraserTitle: "橡皮擦",
     eraserAria: "橡皮擦",
     particles: "粒子",
+    clear: "洗紙",
+    clearAria: "清空畫布，重新開始",
     toggleAria: "收起或展開工具",
   },
 
@@ -137,6 +143,7 @@ export const zh = {
     drawingAlt: "你的繪畫作品",
     terms: "使用條款",
     save: "儲存卡片",
+    share: "分享",
     feedback: "分享感受",
     home: "返回首頁",
     safetyHome: "返回首頁",
@@ -169,6 +176,7 @@ export const zh = {
     sumiTap: "輕點水面，滴一滴墨",
     shareDone: "已分享",
     saveDone: "卡片已儲存",
+    paperCleared: "紙已洗淨，可以再畫",
   },
 
   terms: {
@@ -360,8 +368,8 @@ export const zh = {
     },
 
     picker: {
-      circle: "最簡單 · 4 步 · 適合第一次",
-      lotus: "經典禪意 · 5 步 · 視覺最豐富",
+      circle: "最簡單 · 4 步",
+      lotus: "經典禪意 · 5 步 · 適合第一次",
       lotus_mantha: "觀音慈悲 · 4 步 · 雙層八瓣蓮",
       spiral: "跟呼吸繞圈 · 5 步 · 流動感",
       mandala: "神聖壇城 · 5 步 · 專業底稿",

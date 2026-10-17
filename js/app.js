@@ -2433,10 +2433,10 @@ function advanceZenStep() {
 }
 
 const ZEN_PICKER_ITEMS = [
-  { id: "circle", desc: "最簡單 · 4 步 · 適合第一次" },
-  { id: "lotus", desc: "經典禪意 · 5 步 · 視覺最豐富" },
+  { id: "lotus", desc: "經典禪意 · 5 步 · 適合第一次" },
   { id: "lotus_mantha", desc: "觀音慈悲 · 4 步 · 雙層八瓣蓮" },
   { id: "spiral", desc: "跟呼吸繞圈 · 5 步 · 流動感" },
+  { id: "circle", desc: "最簡單 · 4 步" },
   { id: "mandala", desc: "神聖壇城 · 5 步 · 專業底稿" },
   { id: "flower_of_life", desc: "神聖幾何 · 全螢幕 · 對稱之美" },
   { id: "endless_knot", desc: "因緣交織 · 6 步 · 立體編織" },

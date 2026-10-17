@@ -88,24 +88,34 @@
         </header>
 
         <div class="showcase-cards welcome-enter welcome-stagger-2">
-          <button
-            type="button"
-            class="showcase-card showcase-zen"
-            onclick="openZenPicker()"
-            data-i18n="showcase.zen.ariaLabel"
-            data-i18n-attr="aria-label"
-          >
-            <div class="showcase-art" aria-hidden="true">
-              <canvas class="showcase-canvas" id="previewZen"></canvas>
-            </div>
-            <div class="showcase-body">
-              <h2 class="showcase-title" data-i18n="showcase.zen.title">🪷 禪繞唐卡</h2>
-              <p class="showcase-desc" data-i18n="showcase.zen.desc">
-                跟隨提示，一筆一筆完成靜心圖騰
-              </p>
-              <span class="showcase-cta" data-i18n="showcase.zen.cta">開始創作 →</span>
-            </div>
-          </button>
+          <div class="showcase-zen-stack">
+            <button
+              type="button"
+              class="showcase-card showcase-zen"
+              onclick="startZenMode('lotus')"
+              data-i18n="showcase.zen.ariaLabel"
+              data-i18n-attr="aria-label"
+            >
+              <div class="showcase-art" aria-hidden="true">
+                <canvas class="showcase-canvas" id="previewZen"></canvas>
+              </div>
+              <div class="showcase-body">
+                <h2 class="showcase-title" data-i18n="showcase.zen.title">🪷 禪繞唐卡</h2>
+                <p class="showcase-desc" data-i18n="showcase.zen.desc">
+                  一鍵開始靜心蓮；跟住淺色線大約一分鐘畫完
+                </p>
+                <span class="showcase-cta" data-i18n="showcase.zen.cta">開始靜心蓮 →</span>
+              </div>
+            </button>
+            <button
+              type="button"
+              class="showcase-more-zen"
+              onclick="openZenPicker()"
+              data-i18n="showcase.zen.moreTemplates"
+            >
+              更多圖騰
+            </button>
+          </div>
           <button
             type="button"
             class="showcase-card showcase-sumi"
