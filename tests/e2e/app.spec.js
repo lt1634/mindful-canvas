@@ -76,6 +76,19 @@ test.describe("Mindful Canvas", () => {
     await expect(page.locator("#undoBtn")).toBeVisible();
   });
 
+  test("zen completion card offers trying another totem", async ({ page }) => {
+    await page.locator(".showcase-card.showcase-zen").click();
+    await page.locator(".zen-tpl-card").first().click();
+    await expect(page.locator("#canvasScreen")).toHaveClass(/active/);
+    await page.locator("#completeBtn").click();
+    await expect(page.locator("#cardScreen")).toHaveClass(/active/, { timeout: 15000 });
+    const tryAnother = page.locator("#cardTryAnother");
+    await expect(tryAnother).toBeVisible();
+    await expect(tryAnother).toHaveText("再試另一個圖騰 →");
+    await tryAnother.click();
+    await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
+  });
+
   test("starts sumi marbling mode and can drop ink", async ({ page }) => {
     await page.locator(".showcase-card.showcase-sumi").click();
     await expect(page.locator("#canvasScreen")).toHaveClass(/active/);

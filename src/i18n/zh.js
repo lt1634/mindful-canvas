@@ -147,6 +147,7 @@ export const zh = {
     share: "分享",
     feedback: "分享感受",
     home: "返回首頁",
+    tryAnother: "再試另一個圖騰 →",
     safetyHome: "返回首頁",
     shared: "已分享",
     saved: "卡片已儲存",

@@ -148,6 +148,7 @@ export const en = {
     share: "Share",
     feedback: "Share feedback",
     home: "Back to home",
+    tryAnother: "Try another totem →",
     safetyHome: "Back to home",
     shared: "Shared",
     saved: "Card saved",

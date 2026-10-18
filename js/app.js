@@ -1168,6 +1168,7 @@ function restoreCardUI(mode) {
     actions.innerHTML = `
       <button class="btn-secondary" onclick="showTerms()">${t("card.terms")}</button>
       <button class="btn-secondary" onclick="saveCard()">${t("card.save")}</button>
+      ${appMode === "zen" ? `<button class="btn-secondary card-try-another" id="cardTryAnother" onclick="tryAnotherTotem()">${t("card.tryAnother")}</button>` : ""}
       <button class="btn-primary" onclick="finishFromCard()">${t("card.home")}</button>
     `;
   }
@@ -4107,6 +4108,8 @@ function showScreen(id) {
 
 function showCardScreen() {
   showScreen("cardScreen");
+  const tryAnother = document.getElementById("cardTryAnother");
+  if (tryAnother) tryAnother.style.display = appMode === "zen" ? "" : "none";
   const screen = document.getElementById("cardScreen");
   screen.classList.remove("card-enter");
   void screen.offsetWidth;
@@ -5001,6 +5004,11 @@ function finishFromCard() {
   goHome();
 }
 
+function tryAnotherTotem() {
+  finishFromCard();
+  openZenPicker();
+}
+
 // ===== FEEDBACK FUNCTIONS =====
 
 /**
@@ -5199,6 +5207,7 @@ window.undoLastAction = undoLastAction;
 window.showTerms = showTerms;
 window.saveCard = saveCard;
 window.finishFromCard = finishFromCard;
+window.tryAnotherTotem = tryAnotherTotem;
 window.closeTerms = closeTerms;
 window.openGallery = openGallery;
 window.closeGallery = closeGallery;
