@@ -43,11 +43,17 @@ test.describe("Mindful Canvas", () => {
   });
 
   test("zen card opens picker; lotus is first and selectable", async ({ page }) => {
+    await expect(page.locator(".showcase-card.showcase-zen .showcase-cta")).toHaveText(
+      "揀圖騰開始 →"
+    );
     await page.locator(".showcase-card.showcase-zen").click();
     await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
     await expect(page.getByRole("heading", { name: "選一個圖案跟住畫" })).toBeVisible();
+    await expect(page.locator(".zen-picker-tip")).toContainText("第一次？先試「靜心蓮」");
     await expect(page.locator(".zen-tpl-card")).toHaveCount(12);
     await expect(page.locator(".zen-tpl-preview canvas")).toHaveCount(12);
+    await expect(page.locator(".zen-tpl-card").first()).toHaveClass(/zen-tpl-card--recommended/);
+    await expect(page.locator(".zen-tpl-badge").first()).toHaveText("適合第一次");
     await expect(page.locator(".zen-tpl-name").first()).toHaveText("靜心蓮");
     await expect(page.locator(".showcase-more-zen")).toHaveCount(0);
     await page.locator(".zen-tpl-card").first().click();

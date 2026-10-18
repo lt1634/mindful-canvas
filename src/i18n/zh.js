@@ -29,8 +29,8 @@ export const zh = {
     zen: {
       title: "🪷 禪繞唐卡",
       desc: "跟隨提示，一筆一筆完成靜心圖騰",
-      cta: "開始創作 →",
-      ariaLabel: "禪繞唐卡：跟隨提示完成靜心圖騰",
+      cta: "揀圖騰開始 →",
+      ariaLabel: "禪繞唐卡：揀一個圖騰跟住畫",
     },
     sumi: {
       title: "🌊 墨流畫布",
@@ -76,6 +76,8 @@ export const zh = {
   zenPicker: {
     title: "選一個圖案跟住畫",
     sub: "每個圖案都有預覽；撳圖案跟住淺色線條自由畫",
+    tip: "第一次？先試「靜心蓮」——其他圖騰之後再探索",
+    recommended: "適合第一次",
     back: "← 返回",
     tikseGrid: "比例網格",
     hint: "跟住淺色線條，留下你的色彩痕跡",
@@ -368,7 +370,7 @@ export const zh = {
 
     picker: {
       circle: "最簡單 · 4 步",
-      lotus: "經典禪意 · 5 步 · 適合第一次",
+      lotus: "經典禪意 · 5 步",
       lotus_mantha: "觀音慈悲 · 4 步 · 雙層八瓣蓮",
       spiral: "跟呼吸繞圈 · 5 步 · 流動感",
       mandala: "神聖壇城 · 5 步 · 專業底稿",

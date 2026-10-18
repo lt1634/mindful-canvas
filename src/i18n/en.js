@@ -29,8 +29,8 @@ export const en = {
     zen: {
       title: "🪷 Zen Thangka",
       desc: "Follow gentle prompts, stroke by stroke, to finish a mindful symbol",
-      cta: "Start creating →",
-      ariaLabel: "Zen Thangka: follow prompts to complete a mindful symbol",
+      cta: "Pick a symbol →",
+      ariaLabel: "Zen Thangka: pick a symbol and follow the guides",
     },
     sumi: {
       title: "🌊 Ink Marbling",
@@ -77,6 +77,8 @@ export const en = {
   zenPicker: {
     title: "Pick a pattern to follow",
     sub: "Each has a preview — tap a pattern and trace the pale guide lines",
+    tip: "First time? Try Lotus — explore other symbols later",
+    recommended: "Great for first-timers",
     back: "← Back",
     tikseGrid: "Proportion grid",
     hint: "Follow the pale lines and leave your colorful traces",
@@ -369,7 +371,7 @@ export const en = {
 
     picker: {
       circle: "Easiest · 4 steps",
-      lotus: "Classic zen · 5 steps · Great for first-timers",
+      lotus: "Classic zen · 5 steps",
       lotus_mantha: "Compassion lotus · 4 steps · Double-layer petals",
       spiral: "Follow your breath · 5 steps · Flowing feel",
       mandala: "Sacred mandala · 5 steps · Pro template",

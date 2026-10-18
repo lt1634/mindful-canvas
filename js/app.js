@@ -2433,7 +2433,7 @@ function advanceZenStep() {
 }
 
 const ZEN_PICKER_ITEMS = [
-  { id: "lotus", desc: "經典禪意 · 5 步 · 適合第一次" },
+  { id: "lotus", desc: "經典禪意 · 5 步" },
   { id: "lotus_mantha", desc: "觀音慈悲 · 4 步 · 雙層八瓣蓮" },
   { id: "spiral", desc: "跟呼吸繞圈 · 5 步 · 流動感" },
   { id: "circle", desc: "最簡單 · 4 步" },
@@ -2542,6 +2542,8 @@ function buildZenPickerCards() {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "zen-tpl-card";
+    const isRecommended = item.id === "lotus";
+    if (isRecommended) card.classList.add("zen-tpl-card--recommended");
     card.setAttribute("aria-label", t("zenPicker.choose", { name: displayName }));
     card.onclick = () => startZenMode(item.id);
     const preview = document.createElement("div");
@@ -2552,7 +2554,14 @@ function buildZenPickerCards() {
     name.className = "zen-tpl-name";
     name.textContent = displayName;
     const meta = ZEN_TEMPLATE_META[item.id];
-    const parts = [preview, name];
+    const parts = [];
+    if (isRecommended) {
+      const badge = document.createElement("span");
+      badge.className = "zen-tpl-badge";
+      badge.textContent = t("zenPicker.recommended");
+      parts.push(badge);
+    }
+    parts.push(preview, name);
     if (getLang() === "zh" && meta?.englishTitle) {
       const en = document.createElement("div");
       en.className = "zen-tpl-en";
