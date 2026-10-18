@@ -87,6 +87,10 @@ test.describe("Mindful Canvas", () => {
     await expect(tryAnother).toHaveText("再試另一個圖騰 →");
     await tryAnother.click();
     await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
+    const lotusCard = page.locator(".zen-tpl-card").first();
+    await expect(lotusCard.locator(".zen-tpl-badge--drawn")).toHaveText("✓ 畫過");
+    await expect(lotusCard.locator(".zen-tpl-name")).toHaveText("靜心蓮");
+    await expect(page.locator(".zen-tpl-badge--drawn")).toHaveCount(1);
   });
 
   test("starts sumi marbling mode and can drop ink", async ({ page }) => {

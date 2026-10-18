@@ -79,6 +79,7 @@ export const en = {
     sub: "Each has a preview — tap a pattern and trace the pale guide lines",
     tip: "First time? Try Lotus — explore other symbols later",
     recommended: "Great for first-timers",
+    drawn: "✓ Drawn",
     back: "← Back",
     tikseGrid: "Proportion grid",
     hint: "Follow the pale lines and leave your colorful traces",

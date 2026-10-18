@@ -2536,6 +2536,11 @@ function buildZenPickerCards() {
   const container = document.getElementById("zenTemplateCards");
   if (!container) return;
   container.innerHTML = "";
+  const drawnIds = new Set(
+    getSessions()
+      .map((s) => s?.templateId)
+      .filter(Boolean)
+  );
   ZEN_PICKER_ITEMS.forEach((item) => {
     const tpl = ZEN_TEMPLATES[item.id];
     if (!tpl) return;
@@ -2561,6 +2566,12 @@ function buildZenPickerCards() {
       badge.className = "zen-tpl-badge";
       badge.textContent = t("zenPicker.recommended");
       parts.push(badge);
+    }
+    if (drawnIds.has(item.id)) {
+      const drawn = document.createElement("span");
+      drawn.className = "zen-tpl-badge zen-tpl-badge--drawn";
+      drawn.textContent = t("zenPicker.drawn");
+      parts.push(drawn);
     }
     parts.push(preview, name);
     if (getLang() === "zh" && meta?.englishTitle) {
@@ -4362,6 +4373,7 @@ function generateCard(force) {
             ? sumiDominantColor()
             : getDominantColor(),
       source: interpretation.source || "template",
+      ...(appMode === "zen" ? { templateId: zenTemplateId } : {}),
     };
 
     document.getElementById("cardAffirmation").textContent = interpretation.affirmation;

@@ -78,6 +78,7 @@ export const zh = {
     sub: "每個圖案都有預覽；撳圖案跟住淺色線條自由畫",
     tip: "第一次？先試「靜心蓮」——其他圖騰之後再探索",
     recommended: "適合第一次",
+    drawn: "✓ 畫過",
     back: "← 返回",
     tikseGrid: "比例網格",
     hint: "跟住淺色線條，留下你的色彩痕跡",

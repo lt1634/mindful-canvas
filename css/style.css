@@ -637,6 +637,12 @@ body {
   padding: 3px 8px;
   margin-bottom: 6px;
 }
+
+.zen-tpl-badge--drawn {
+  color: #e2b55a;
+  background: rgba(226, 181, 90, 0.12);
+  border: 1px solid rgba(226, 181, 90, 0.4);
+}
 .zen-tpl-card--recommended .zen-tpl-preview {
   border-color: rgba(226, 181, 90, 0.35);
 }
