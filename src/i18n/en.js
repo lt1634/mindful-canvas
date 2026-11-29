@@ -28,19 +28,19 @@ export const en = {
   showcase: {
     zen: {
       title: "🪷 Zen Thangka",
-      desc: "Follow gentle prompts, stroke by stroke, to finish a mindful symbol",
+      desc: "Trace the pale lines. About one minute.",
       cta: "Start creating →",
       ariaLabel: "Zen Thangka: follow prompts to complete a mindful symbol",
     },
     sumi: {
       title: "🌊 Ink Marbling",
-      desc: "Colors flow and spread naturally — every piece is one of a kind",
+      desc: "Drop ink, then stir. The colour finds its own shape.",
       cta: "Start creating →",
       ariaLabel: "Ink Marbling: colors flow and spread naturally",
     },
     free: {
       title: "🎨 Free Canvas",
-      desc: "No rules — let inspiration flow freely",
+      desc: "Strokes slowly fade. Press Done when you want to keep one.",
       cta: "Start creating →",
       ariaLabel: "Free Canvas: no rules, inspiration flows freely",
     },
@@ -85,15 +85,60 @@ export const en = {
     choose: "Choose {name}",
   },
 
+  lotusLayers: {
+    hint0: "From the center, trace the first layer of petals.",
+    hint1: "Draw the second layer, one ring farther out.",
+    hint2: "Trace the outermost layer, then rest the brush.",
+    outlineHint: "Trace only the outer silhouette — one layer is enough.",
+    outlineOnly: "Outer outline only",
+    hideGuides: "Hide guides",
+    showGuides: "Show guides",
+    layerDone: "Layer done",
+    outlineDone: "Outline done",
+    allDone: "All three layers",
+    allDoneToast: "All three layers traced — tap Done when ready.",
+    outlineReady: "Outer outline is enough — keep drawing or tap Done.",
+  },
+
+  enso: {
+    hint: "Inhale half the circle, exhale the other half. It need not be perfect.",
+    hintAgain: "Drew {n}/{max} circles. Draw another, or tap Done.",
+    hintDone: "Three circles complete. Tap Done for your card.",
+    phraseHint: "A short phrase in the center? (max 12 chars, skippable)",
+    hideGuides: "Hide guides",
+    showGuides: "Show guides",
+    maxCircles: "Up to three ensō circles",
+    againHint: "Start again from the gold dot at the bottom",
+    gap: "Leave a gap",
+    circleDone: "Circle done",
+    again: "Another circle",
+    skip: "Skip",
+    confirm: "Place",
+    phrasePlaceholder: "A phrase (max 12)",
+  },
+
   canvas: {
     ariaLabel: "Drawing canvas — release emotions with color",
     back: "← Back",
     complete: "Done →",
+    soundOn: "Sound on",
+    soundOff: "Muted",
+    soundAria: "Toggle ambient sound",
     titles: {
       free: "Free Canvas",
       zen: "Zen Thangka",
       sumi: "Ink Marbling",
     },
+  },
+
+  sumiRipple: {
+    enable: "Breath ripples",
+    breath: "Follow breath",
+    hideGuides: "Hide guides",
+    showGuides: "Show guides",
+    hint: "Faint ripples are guides only — ink physics unchanged. Opacity can follow breath.",
+    breathOn: "Breath pulse on",
+    breathOff: "Guides are static",
   },
 
   sumi: {
@@ -123,6 +168,13 @@ export const en = {
     },
   },
 
+  freeGuides: {
+    enable: "Guides",
+    grid: "Rule of thirds",
+    circles: "Concentric",
+    horizontal: "Horizontal",
+  },
+
   tools: {
     collapse: "Collapse ▼",
     expand: "Tools ▲",
@@ -131,6 +183,8 @@ export const en = {
     eraserTitle: "Eraser",
     eraserAria: "Eraser",
     particles: "Particles",
+    clear: "Clear paper",
+    clearAria: "Clear the canvas and start again",
     toggleAria: "Collapse or expand tools",
   },
 
@@ -138,6 +192,7 @@ export const en = {
     drawingAlt: "Your artwork",
     terms: "Terms of Use",
     save: "Save card",
+    share: "Share",
     feedback: "Share feedback",
     home: "Back to home",
     safetyHome: "Back to home",
@@ -170,6 +225,7 @@ export const en = {
     sumiTap: "Tap the water to drop a dot of ink",
     shareDone: "Shared",
     saveDone: "Card saved",
+    paperCleared: "Paper cleared — you can draw again",
   },
 
   terms: {
@@ -346,6 +402,8 @@ export const en = {
 
   zen: {
     templates: {
+      enso: { name: "Ensō — One Breath" },
+      lotus_layers: { name: "Three-Layer Petals" },
       circle: { name: "Concentric Circles" },
       lotus: { name: "Lotus of Stillness" },
       spiral: { name: "Breath Spiral" },
@@ -361,6 +419,8 @@ export const en = {
     },
 
     picker: {
+      enso: "One stroke · optional gap · up to 3",
+      lotus_layers: "Three layers · or outer outline only",
       circle: "Easiest · 4 steps · Great for first-timers",
       lotus: "Classic zen · 5 steps · Most visual",
       lotus_mantha: "Compassion lotus · 4 steps · Double-layer petals",
@@ -376,6 +436,16 @@ export const en = {
     },
 
     meta: {
+      enso: {
+        difficulty: "⭐",
+        timeCost: "~3 min",
+        symbolism: "Wholeness in one breath; imperfect is enough",
+      },
+      lotus_layers: {
+        difficulty: "⭐⭐",
+        timeCost: "~5 min",
+        symbolism: "From center outward, one layer at a time",
+      },
       mandala: {
         difficulty: "⭐⭐⭐⭐⭐",
         timeCost: "about 45 min",

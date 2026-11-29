@@ -5,15 +5,71 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#1a1a2e" />
-    <meta name="description" content="用色彩釋放情緒，每一筆都會慢慢消失 — 中學生情緒出口 PWA" />
+    <meta name="theme-color" content="#12100c" />
+    <meta
+      name="description"
+      content="覺知畫布——紙墨夜色入面畫一筆，讓心安靜；本地即用，作品只留你裝置。"
+    />
     <meta name="robots" content="index, follow" />
     <title>Mindful Canvas 覺知畫布</title>
+    <link rel="canonical" href="https://mindful-canvas-nine.vercel.app/" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mindful-canvas-nine.vercel.app/" />
+    <meta
+      property="og:title"
+      content="覺知畫布——紙墨夜色入面畫一筆，讓心安靜；本地即用，作品只留你裝置。"
+    />
+    <meta
+      property="og:description"
+      content="覺知畫布——紙墨夜色入面畫一筆，讓心安靜；本地即用，作品只留你裝置。"
+    />
+    <meta
+      property="og:image"
+      content="https://mindful-canvas-nine.vercel.app/assets/og-share.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="zh_HK" />
+    <meta property="og:site_name" content="Mindful Canvas 覺知畫布" />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="覺知畫布——紙墨夜色入面畫一筆，讓心安靜；本地即用，作品只留你裝置。"
+    />
+    <meta
+      name="twitter:description"
+      content="覺知畫布——紙墨夜色入面畫一筆，讓心安靜；本地即用，作品只留你裝置。"
+    />
+    <meta
+      name="twitter:image"
+      content="https://mindful-canvas-nine.vercel.app/assets/og-share.png"
+    />
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Mindful Canvas 覺知畫布",
+        "description": "覺知畫布——紙墨夜色入面畫一筆，讓心安靜；本地即用，作品只留你裝置。三種創作體驗：禪繞唐卡、墨流畫布、自由畫布。",
+        "url": "https://mindful-canvas-nine.vercel.app/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "HKD"
+        },
+        "inLanguage": ["zh-Hant", "en"],
+        "image": "https://mindful-canvas-nine.vercel.app/assets/og-share.png"
+      }
+    </script>
     <meta name="copyright" content="© 2026 Tim Yuen / ZenArt Lab. All rights reserved." />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon-192.png" />
-    <link rel="stylesheet" href="css/style.css?v=zen-v52" />
+    <link rel="stylesheet" href="css/style.css?v=zen-v53" />
     <!-- Google Analytics 4 — 匿名使用統計（canvas_open / card_save / card_share） -->
     <!-- Optional: configure a trusted HTTPS endpoint to receive welcome feedback notifications.
          Leave absent to keep feedback stored on-device only. -->
@@ -84,7 +140,9 @@
             <h1 class="welcome-hero-title" data-i18n="welcome.title">覺知畫布</h1>
           </div>
           <p class="welcome-hero-lead" data-i18n="welcome.lead">畫一筆，讓心安靜下來</p>
-          <p class="welcome-hero-sub" data-i18n="welcome.sub">探索三種不同的創作體驗</p>
+          <p class="welcome-hero-sub" data-i18n="welcome.sub">
+            三種體驗：禪繞唐卡 · 墨流畫布 · 自由畫布
+          </p>
         </header>
 
         <div class="showcase-cards welcome-enter welcome-stagger-2">
@@ -173,30 +231,36 @@
 
         <!-- Welcome Feedback -->
         <section class="welcome-feedback welcome-enter welcome-stagger-4" id="welcomeFeedback">
-          <h3 class="welcome-feedback-title" data-i18n="welcome.feedbackTitle">意見回饋</h3>
-          <p class="welcome-feedback-sub" data-i18n="welcome.feedbackSub">
-            你的想法會幫助我們變得更好
-          </p>
-          <textarea
-            id="welcomeFeedbackComment"
-            class="welcome-feedback-textarea"
-            maxlength="200"
-            rows="3"
-            placeholder="可選：寫下你的想法（最多 200 字）"
-            data-i18n-placeholder="feedback.placeholder"
-          ></textarea>
-          <div class="welcome-feedback-footer">
-            <span class="welcome-feedback-count"><span id="welcomeFeedbackCount">0</span>/200</span>
-            <button
-              type="button"
-              class="btn-primary btn-sm"
-              id="welcomeFeedbackSubmit"
-              onclick="submitWelcomeFeedback()"
-              data-i18n="feedback.submit"
-            >
-              送出反饋
-            </button>
-          </div>
+          <details class="welcome-feedback-fold">
+            <summary class="welcome-feedback-title" data-i18n="welcome.feedbackTitle">
+              意見回饋
+            </summary>
+            <p class="welcome-feedback-sub" data-i18n="welcome.feedbackSub">
+              你的想法會幫助我們變得更好
+            </p>
+            <textarea
+              id="welcomeFeedbackComment"
+              class="welcome-feedback-textarea"
+              maxlength="200"
+              rows="3"
+              placeholder="可選：寫下你的想法（最多 200 字）"
+              data-i18n-placeholder="feedback.placeholder"
+            ></textarea>
+            <div class="welcome-feedback-footer">
+              <span class="welcome-feedback-count"
+                ><span id="welcomeFeedbackCount">0</span>/200</span
+              >
+              <button
+                type="button"
+                class="btn-primary btn-sm"
+                id="welcomeFeedbackSubmit"
+                onclick="submitWelcomeFeedback()"
+                data-i18n="feedback.submit"
+              >
+                送出反饋
+              </button>
+            </div>
+          </details>
           <button
             type="button"
             class="welcome-feedback-view"
@@ -292,14 +356,35 @@
       <div class="canvas-header">
         <button class="btn-text" onclick="goHome()" data-i18n="canvas.back">← 返回</button>
         <span class="title" id="canvasTitle">自由畫布</span>
-        <button
-          class="btn-text"
-          id="completeBtn"
-          onclick="generateCard()"
-          data-i18n="canvas.complete"
-        >
-          完成 →
-        </button>
+        <span class="canvas-header-actions">
+          <span class="ambience-track-wrap">
+            <button
+              type="button"
+              class="btn-text sound-btn"
+              id="soundBtn"
+              onclick="toggleSound()"
+              aria-pressed="false"
+              data-i18n="canvas.soundAria"
+              data-i18n-attr="aria-label"
+            >
+              聲音開
+            </button>
+            <span
+              id="ambienceTrackLabel"
+              class="ambience-track-label"
+              hidden
+              aria-live="polite"
+            ></span>
+          </span>
+          <button
+            class="btn-text"
+            id="completeBtn"
+            onclick="generateCard()"
+            data-i18n="canvas.complete"
+          >
+            完成 →
+          </button>
+        </span>
       </div>
       <div class="canvas-area">
         <canvas
@@ -324,9 +409,152 @@
           >
             比例網格
           </button>
+
+          <div
+            class="enso-panel"
+            id="ensoPanel"
+            style="display: none"
+            role="group"
+            aria-label="圓相一日一筆"
+          >
+            <div class="enso-toggles">
+              <button
+                type="button"
+                class="enso-chip active"
+                id="ensoGapBtn"
+                onclick="toggleEnsoGap()"
+                aria-pressed="true"
+              >
+                留缺口
+              </button>
+              <button
+                type="button"
+                class="enso-chip"
+                id="ensoGuideBtn"
+                onclick="toggleEnsoGuides()"
+                aria-pressed="false"
+              >
+                隱藏引導
+              </button>
+            </div>
+            <div class="enso-actions">
+              <button
+                type="button"
+                class="enso-action"
+                id="ensoCircleDoneBtn"
+                onclick="ensoMarkCircleDone()"
+              >
+                這一圈好了
+              </button>
+              <button
+                type="button"
+                class="enso-action enso-again"
+                id="ensoAgainBtn"
+                onclick="ensoDrawAnother()"
+                style="display: none"
+              >
+                再畫一圈
+              </button>
+            </div>
+            <div class="enso-phrase-box" id="ensoPhraseBox" style="display: none">
+              <input
+                type="text"
+                id="ensoPhraseInput"
+                class="enso-phrase-input"
+                maxlength="12"
+                placeholder="寫一句（最多 12 字）"
+                aria-label="圓內短語，最多十二字"
+              />
+              <div class="enso-phrase-actions">
+                <button type="button" class="enso-chip" onclick="ensoSkipPhrase()">跳過</button>
+                <button type="button" class="enso-action" onclick="ensoConfirmPhrase()">
+                  寫上
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="enso-panel"
+            id="lotusLayersPanel"
+            style="display: none"
+            role="group"
+            aria-label="蓮瓣三層"
+          >
+            <div class="enso-toggles">
+              <button
+                type="button"
+                class="enso-chip"
+                id="lotusOutlineBtn"
+                onclick="toggleLotusOutlineOnly()"
+                aria-pressed="false"
+              >
+                只描外輪廓
+              </button>
+              <button
+                type="button"
+                class="enso-chip"
+                id="lotusGuideBtn"
+                onclick="toggleLotusGuides()"
+                aria-pressed="false"
+              >
+                隱藏引導
+              </button>
+            </div>
+            <div class="enso-actions">
+              <button
+                type="button"
+                class="enso-action"
+                id="lotusLayerNextBtn"
+                onclick="lotusAdvanceLayer()"
+              >
+                呢層好了
+              </button>
+            </div>
+          </div>
+
           <div class="zen-timer" id="zenTimer" aria-hidden="true" style="display: none">2:00</div>
         </div>
         <div id="sumiUI" style="display: none">
+          <div
+            class="enso-panel sumi-ripple-panel"
+            id="sumiRipplePanel"
+            style="display: none"
+            role="group"
+            aria-label="水波呼吸軌"
+          >
+            <div class="enso-toggles">
+              <button
+                type="button"
+                class="enso-chip"
+                id="sumiRippleEnableBtn"
+                onclick="toggleSumiRippleEnable()"
+                aria-pressed="false"
+              >
+                水波呼吸軌
+              </button>
+            </div>
+            <div class="enso-toggles" id="sumiRippleExtras" style="display: none">
+              <button
+                type="button"
+                class="enso-chip active"
+                id="sumiRippleBreathBtn"
+                onclick="toggleSumiRippleBreath()"
+                aria-pressed="true"
+              >
+                跟呼吸節奏
+              </button>
+              <button
+                type="button"
+                class="enso-chip"
+                id="sumiRippleGuideBtn"
+                onclick="toggleSumiRippleGuides()"
+                aria-pressed="false"
+              >
+                隱藏引導
+              </button>
+            </div>
+          </div>
           <div class="sumi-steps" data-i18n="sumi.stepsAria" data-i18n-attr="aria-label">
             <div class="sumi-step">
               <span class="sumi-step-icon" aria-hidden="true">
@@ -419,6 +647,54 @@
         </div>
       </div>
       <div id="freeModeUI">
+        <div
+          class="enso-panel free-guides-panel"
+          id="freeGuidesPanel"
+          style="display: none"
+          role="group"
+          aria-label="淡輔助線"
+        >
+          <div class="enso-toggles">
+            <button
+              type="button"
+              class="enso-chip"
+              id="freeGuidesEnableBtn"
+              onclick="toggleFreeGuides()"
+              aria-pressed="false"
+            >
+              輔助線
+            </button>
+          </div>
+          <div class="enso-toggles" id="freeGuideKinds" style="display: none">
+            <button
+              type="button"
+              class="enso-chip"
+              id="freeGuideKind_grid"
+              onclick="setFreeGuideKind('grid')"
+              aria-pressed="false"
+            >
+              九宮
+            </button>
+            <button
+              type="button"
+              class="enso-chip active"
+              id="freeGuideKind_circles"
+              onclick="setFreeGuideKind('circles')"
+              aria-pressed="true"
+            >
+              同心圓
+            </button>
+            <button
+              type="button"
+              class="enso-chip"
+              id="freeGuideKind_horizontal"
+              onclick="setFreeGuideKind('horizontal')"
+              aria-pressed="false"
+            >
+              水平
+            </button>
+          </div>
+        </div>
         <button
           type="button"
           class="tools-toggle"
@@ -488,6 +764,27 @@
                 </g>
               </svg>
             </button>
+            <button
+              type="button"
+              class="tool-btn"
+              id="clearPaperBtn"
+              onclick="clearPaper()"
+              title="洗紙"
+              aria-label="清空畫布，重新開始"
+              data-i18n="tools.clearAria"
+              data-i18n-attr="aria-label"
+            >
+              <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 8h16M9 8V6h6v2M7 8l1 12h8l1-12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
             <div class="size-bar" id="sizeBar"></div>
             <label class="particle-toggle">
               <input type="checkbox" id="particleToggle" checked />
@@ -517,15 +814,16 @@
           </div>
         </div>
         <div class="card-actions" id="cardActions">
-          <button class="btn-secondary" onclick="showTerms()" data-i18n="card.terms">
-            使用條款
+          <button class="btn-primary" onclick="saveCard()" data-i18n="card.save">儲存卡片</button>
+          <button class="btn-secondary" onclick="shareCard()" data-i18n="card.share">分享</button>
+          <button class="btn-secondary" onclick="finishFromCard()" data-i18n="card.home">
+            返回首頁
           </button>
-          <button class="btn-secondary" onclick="saveCard()" data-i18n="card.save">儲存卡片</button>
-          <button class="btn-secondary" onclick="showFeedback()" data-i18n="card.feedback">
+          <button class="btn-text card-terms" onclick="showFeedback()" data-i18n="card.feedback">
             分享感受
           </button>
-          <button class="btn-primary" onclick="finishFromCard()" data-i18n="card.home">
-            返回首頁
+          <button class="btn-text card-terms" onclick="showTerms()" data-i18n="card.terms">
+            使用條款
           </button>
         </div>
       </div>
@@ -639,6 +937,6 @@
       </div>
     </div>
 
-    <script type="module" src="js/app.js?v=zen-v52"></script>
+    <script type="module" src="js/app.js?v=zen-v53"></script>
   </body>
 </html>

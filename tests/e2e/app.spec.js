@@ -14,7 +14,7 @@ test.describe("Mindful Canvas", () => {
         });
       }
     });
-    await page.goto(`/?v=zen-v52&_=${Date.now()}`);
+    await page.goto(`/?v=zen-v53&_=${Date.now()}`);
     await page.waitForFunction(() => typeof window.openZenPicker === "function");
   });
 
@@ -89,6 +89,10 @@ test.describe("Mindful Canvas", () => {
     await page.mouse.move(box.x + 200, box.y + 200, { steps: 10 });
     await page.mouse.up();
     await expect(canvas).toBeVisible();
+    await page.locator("#soundBtn").click();
+    await expect(page.locator("#soundBtn")).toHaveAttribute("aria-pressed", "true");
+    await page.locator("#clearPaperBtn").click();
+    await expect(page.locator("#toast")).toContainText("紙已洗淨");
   });
 
   test("has no console errors on load", async ({ page }) => {
@@ -128,6 +132,13 @@ test.describe("Mindful Canvas", () => {
       if (request.url().includes("/api/feedback")) feedbackRequests.push(request.url());
     });
 
+    // Override the configured API URL to simulate unconfigured state
+    await page.evaluate(() => {
+      const meta = document.querySelector('meta[name="mindful-canvas-feedback-api"]');
+      if (meta) meta.setAttribute("content", "");
+    });
+
+    await page.locator("#welcomeFeedback summary").click();
     await page.locator("#welcomeFeedbackComment").fill("測試回饋");
     await page.locator("#welcomeFeedbackSubmit").click();
 

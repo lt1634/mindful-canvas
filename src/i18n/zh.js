@@ -15,7 +15,7 @@ export const zh = {
   welcome: {
     title: "覺知畫布",
     lead: "畫一筆，讓心安靜下來",
-    sub: "探索三種不同的創作體驗",
+    sub: "三種體驗：禪繞唐卡 · 墨流畫布 · 自由畫布",
     footer: "用創作，照顧你的內心",
     recentTitle: "最近作品",
     recentAll: "查看全部 →",
@@ -28,19 +28,19 @@ export const zh = {
   showcase: {
     zen: {
       title: "🪷 禪繞唐卡",
-      desc: "跟隨提示，一筆一筆完成靜心圖騰",
+      desc: "跟住淺色線，大約一分鐘畫完",
       cta: "開始創作 →",
       ariaLabel: "禪繞唐卡：跟隨提示完成靜心圖騰",
     },
     sumi: {
       title: "🌊 墨流畫布",
-      desc: "顏色會自然流動擴散，創造獨一無二作品",
+      desc: "滴一滴墨，再攪一攪，顏色自己流開",
       cta: "開始創作 →",
       ariaLabel: "墨流畫布：顏色自然流動擴散",
     },
     free: {
       title: "🎨 自由畫布",
-      desc: "沒有規則，讓靈感自由流動",
+      desc: "筆觸會慢慢淡去。想留低就按完成",
       cta: "開始創作 →",
       ariaLabel: "自由畫布：沒有規則，靈感自由流動",
     },
@@ -84,15 +84,60 @@ export const zh = {
     choose: "選擇 {name}",
   },
 
+  lotusLayers: {
+    hint0: "由中心開始，描第一層花瓣。",
+    hint1: "畫第二層花瓣，向外一圈。",
+    hint2: "描最外一層，慢慢收筆。",
+    outlineHint: "只跟住最外輪廓慢慢描，一層就夠。",
+    outlineOnly: "只描外輪廓",
+    hideGuides: "隱藏引導",
+    showGuides: "顯示引導",
+    layerDone: "呢層好了",
+    outlineDone: "外輪廓好了",
+    allDone: "三層完成",
+    allDoneToast: "三層都描過喇，可以撳完成。",
+    outlineReady: "外輪廓得喇，可以繼續畫或撳完成。",
+  },
+
+  enso: {
+    hint: "吸氣畫半圈，呼氣畫另一半。圓唔使完美。",
+    hintAgain: "已畫 {n}/{max} 圈。可再畫一圈，或撳完成。",
+    hintDone: "三圈已滿。可以撳完成生成卡片。",
+    phraseHint: "想寫一句放喺圓中央？（最多 12 字，可跳過）",
+    hideGuides: "隱藏引導",
+    showGuides: "顯示引導",
+    maxCircles: "最多三圈圓相",
+    againHint: "從底部金點再起一筆",
+    gap: "留缺口",
+    circleDone: "這一圈好了",
+    again: "再畫一圈",
+    skip: "跳過",
+    confirm: "寫上",
+    phrasePlaceholder: "寫一句（最多 12 字）",
+  },
+
   canvas: {
     ariaLabel: "繪畫畫布——用色彩釋放情緒",
     back: "← 返回",
     complete: "完成 →",
+    soundOn: "聲音開",
+    soundOff: "靜音",
+    soundAria: "開關環境聲音",
     titles: {
       free: "自由畫布",
       zen: "禪繞唐卡",
       sumi: "墨流畫布",
     },
+  },
+
+  sumiRipple: {
+    enable: "水波呼吸軌",
+    breath: "跟呼吸節奏",
+    hideGuides: "隱藏引導",
+    showGuides: "顯示引導",
+    hint: "淡淡水波係引導，唔會改墨流動。可跟呼吸睇透明度。",
+    breathOn: "已開呼吸節奏",
+    breathOff: "引導改為靜態",
   },
 
   sumi: {
@@ -122,6 +167,13 @@ export const zh = {
     },
   },
 
+  freeGuides: {
+    enable: "輔助線",
+    grid: "九宮",
+    circles: "同心圓",
+    horizontal: "水平",
+  },
+
   tools: {
     collapse: "收起 ▼",
     expand: "工具 ▲",
@@ -130,6 +182,8 @@ export const zh = {
     eraserTitle: "橡皮擦",
     eraserAria: "橡皮擦",
     particles: "粒子",
+    clear: "洗紙",
+    clearAria: "清空畫布，重新開始",
     toggleAria: "收起或展開工具",
   },
 
@@ -137,6 +191,7 @@ export const zh = {
     drawingAlt: "你的繪畫作品",
     terms: "使用條款",
     save: "儲存卡片",
+    share: "分享",
     feedback: "分享感受",
     home: "返回首頁",
     safetyHome: "返回首頁",
@@ -169,6 +224,7 @@ export const zh = {
     sumiTap: "輕點水面，滴一滴墨",
     shareDone: "已分享",
     saveDone: "卡片已儲存",
+    paperCleared: "紙已洗淨，可以再畫",
   },
 
   terms: {
@@ -345,6 +401,8 @@ export const zh = {
 
   zen: {
     templates: {
+      enso: { name: "圓相一日一筆" },
+      lotus_layers: { name: "蓮瓣三層" },
       circle: { name: "同心圓" },
       lotus: { name: "靜心蓮" },
       spiral: { name: "螺旋息" },
@@ -360,6 +418,8 @@ export const zh = {
     },
 
     picker: {
+      enso: "一日一筆 · 留缺口 · 最多三圈",
+      lotus_layers: "三層花瓣 · 可只描外輪廓",
       circle: "最簡單 · 4 步 · 適合第一次",
       lotus: "經典禪意 · 5 步 · 視覺最豐富",
       lotus_mantha: "觀音慈悲 · 4 步 · 雙層八瓣蓮",
@@ -375,6 +435,16 @@ export const zh = {
     },
 
     meta: {
+      enso: {
+        difficulty: "⭐",
+        timeCost: "約 3 分鐘",
+        symbolism: "一念完整、圓不必完美",
+      },
+      lotus_layers: {
+        difficulty: "⭐⭐",
+        timeCost: "約 5 分鐘",
+        symbolism: "由內向外，一層一筆",
+      },
       mandala: {
         difficulty: "⭐⭐⭐⭐⭐",
         timeCost: "約 45 分鐘",

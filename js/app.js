@@ -71,6 +71,15 @@ let zenTemplateId = "lotus";
 let zenStepIndex = 0;
 let showZenTikseGrid = false;
 let zenFinished = false;
+let ensoGapOn = true;
+let ensoGuidesVisible = true;
+let ensoPhase = "draw"; // draw | phrase
+let ensoCompletedGuides = []; // up to 3 stacked prior rings
+let ensoPhrases = []; // { text } baked into export
+let ensoCirclesDone = 0; // finished circles this session (max 3)
+let lotusLayerStep = 0; // 0..2 current layer in 蓮瓣三層
+let lotusOutlineOnly = false; // 只描外輪廓 shortcut
+let lotusGuidesVisible = true;
 let zenTouchCount = 0;
 let zenTouchStrokes = [];
 let zenTimerEl = null;
@@ -92,6 +101,12 @@ let galleryDetailObjectUrl = null;
 let galleryDetailEntryId = null;
 let breathSmoothed = 0.5;
 let breathLastTs = 0;
+let soundMuted = false;
+try {
+  soundMuted = localStorage.getItem("mindful-sound") === "off";
+} catch {
+  soundMuted = false;
+}
 let toolsCollapsed = false;
 let toolsIdleTimer = null;
 let sumiDrops = [];
@@ -110,6 +125,11 @@ let sumiBgCache = null;
 let sumiUndoStack = [];
 let sumiWashing = false;
 let sumiWashFade = 1;
+let sumiRippleEnabled = false; // 水波呼吸軌 template on/off
+let sumiRippleBreathOn = true; // pulse opacity with breath
+let sumiRippleGuidesVisible = true;
+let freeGuidesEnabled = false; // 自由淡輔助線 — default OFF
+let freeGuideKind = "circles"; // grid | circles | horizontal
 
 // ===== FEEDBACK STATE =====
 let feedbackSelectedRating = null;
@@ -118,6 +138,9 @@ let feedbackSessionStart = 0;
 const BREATH_CYCLE_MS = 8000;
 const TOOLS_IDLE_MS = 3000;
 const AMBIENCE_SONGS = [
+  "Songs/Ink Night Pad.mp3",
+  "Songs/Gold Ember.mp3",
+  "Songs/Sumi Breath.mp3",
   "Songs/Zen Flow.mp3",
   "Songs/Paper Lantern Focus.mp3",
   "Songs/Paper Lantern Focus (1).mp3",
@@ -206,6 +229,308 @@ const ZEN_GUIDE_RADIUS = 0.46;
 const ZEN_BRUSH_SIZE = 6;
 const ZEN_GUIDE_GHOST_ALPHA = 0.2;
 // Zen guide hint uses i18n (zenPicker.hint)
+
+const ENSO_GUIDE_ALPHA = 0.15;
+const ENSO_MAX_CIRCLES = 3;
+const ENSO_GAP_RAD = 0.55;
+const ENSO_PHRASE_MAX = 12;
+
+function isEnsoTemplate(id = zenTemplateId) {
+  return id === "enso";
+}
+
+function resetEnsoState() {
+  ensoGapOn = true;
+  ensoGuidesVisible = true;
+  ensoPhase = "draw";
+  ensoCompletedGuides = [];
+  ensoPhrases = [];
+  ensoCirclesDone = 0;
+}
+
+/** Draw ensō guide: faint ring + 6-o'clock start dot. gap leaves opening near start. */
+function drawEnsoGuideRing(targetCtx, cx, cy, r, alpha, lineW, withGap) {
+  const c = targetCtx || ctx;
+  const a = Math.min(alpha, ENSO_GUIDE_ALPHA);
+  const start = Math.PI / 2; // 6 o'clock
+  c.save();
+  c.strokeStyle = `rgba(226,181,90,${a})`;
+  c.lineWidth = lineW;
+  c.lineCap = "round";
+  c.beginPath();
+  if (withGap) {
+    c.arc(cx, cy, r, start + ENSO_GAP_RAD / 2, start + Math.PI * 2 - ENSO_GAP_RAD / 2);
+  } else {
+    c.arc(cx, cy, r, 0, Math.PI * 2);
+  }
+  c.stroke();
+  const sx = cx + Math.cos(start) * r;
+  const sy = cy + Math.sin(start) * r;
+  c.fillStyle = `rgba(226,181,90,${Math.min(a * 1.4, 0.22)})`;
+  c.beginPath();
+  c.arc(sx, sy, Math.max(3.2, r * 0.032), 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+function drawEnsoPhrasesOn(targetCtx, w, h) {
+  if (!ensoPhrases.length) return;
+  const c = targetCtx;
+  const cx = w / 2;
+  const cy = h / 2;
+  c.save();
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.fillStyle = "rgba(226,181,90,0.55)";
+  const size = Math.max(14, Math.min(w, h) * 0.045);
+  c.font = `${size}px "Noto Serif TC", "Songti TC", "PingFang TC", serif`;
+  ensoPhrases.forEach((p, i) => {
+    const y = cy + (i - (ensoPhrases.length - 1) / 2) * (size * 1.35);
+    c.fillText(p.text, cx, y);
+  });
+  c.restore();
+}
+
+function syncEnsoPanel() {
+  const panel = document.getElementById("ensoPanel");
+  if (!panel) return;
+  const show = appMode === "zen" && isEnsoTemplate();
+  panel.style.display = show ? "flex" : "none";
+  if (!show) return;
+  const gapBtn = document.getElementById("ensoGapBtn");
+  const guideBtn = document.getElementById("ensoGuideBtn");
+  const doneBtn = document.getElementById("ensoCircleDoneBtn");
+  const againBtn = document.getElementById("ensoAgainBtn");
+  const phraseBox = document.getElementById("ensoPhraseBox");
+  const phraseInput = document.getElementById("ensoPhraseInput");
+  if (gapBtn) {
+    gapBtn.classList.toggle("active", ensoGapOn);
+    gapBtn.setAttribute("aria-pressed", String(ensoGapOn));
+    gapBtn.textContent = t("enso.gap");
+  }
+  if (guideBtn) {
+    guideBtn.classList.toggle("active", !ensoGuidesVisible);
+    guideBtn.setAttribute("aria-pressed", String(!ensoGuidesVisible));
+    guideBtn.textContent = ensoGuidesVisible ? t("enso.hideGuides") : t("enso.showGuides");
+  }
+  if (doneBtn) doneBtn.textContent = t("enso.circleDone");
+  if (againBtn) againBtn.textContent = t("enso.again");
+  if (phraseInput) {
+    phraseInput.placeholder = t("enso.phrasePlaceholder");
+    phraseInput.maxLength = ENSO_PHRASE_MAX;
+  }
+  const skipBtn = phraseBox?.querySelector('[onclick="ensoSkipPhrase()"]');
+  const confirmBtn = phraseBox?.querySelector('[onclick="ensoConfirmPhrase()"]');
+  if (skipBtn) skipBtn.textContent = t("enso.skip");
+  if (confirmBtn) confirmBtn.textContent = t("enso.confirm");
+  const inPhrase = ensoPhase === "phrase";
+  if (doneBtn) {
+    doneBtn.style.display =
+      inPhrase || ensoCirclesDone >= ENSO_MAX_CIRCLES ? "none" : "inline-flex";
+  }
+  if (againBtn) {
+    const canAgain = !inPhrase && ensoCirclesDone > 0 && ensoCirclesDone < ENSO_MAX_CIRCLES;
+    againBtn.style.display = canAgain ? "inline-flex" : "none";
+  }
+  if (phraseBox) phraseBox.style.display = inPhrase ? "flex" : "none";
+  if (gapBtn) gapBtn.style.display = inPhrase ? "none" : "inline-flex";
+  if (guideBtn) guideBtn.style.display = inPhrase ? "none" : "inline-flex";
+}
+
+function toggleEnsoGap() {
+  if (!isEnsoTemplate() || ensoPhase !== "draw") return;
+  ensoGapOn = !ensoGapOn;
+  syncEnsoPanel();
+}
+
+function toggleEnsoGuides() {
+  if (!isEnsoTemplate()) return;
+  ensoGuidesVisible = !ensoGuidesVisible;
+  syncEnsoPanel();
+}
+
+function ensoMarkCircleDone() {
+  if (!isEnsoTemplate() || ensoPhase !== "draw") return;
+  if (ensoCirclesDone >= ENSO_MAX_CIRCLES) {
+    showToast(t("enso.maxCircles"));
+    return;
+  }
+  ensoCompletedGuides.push({ gap: ensoGapOn });
+  if (ensoCompletedGuides.length > ENSO_MAX_CIRCLES) {
+    ensoCompletedGuides.length = ENSO_MAX_CIRCLES;
+  }
+  ensoCirclesDone = Math.min(ENSO_MAX_CIRCLES, ensoCirclesDone + 1);
+  ensoPhase = "phrase";
+  const input = document.getElementById("ensoPhraseInput");
+  if (input) {
+    input.value = "";
+    input.focus();
+  }
+  updateZenStepUI();
+  syncEnsoPanel();
+}
+
+function ensoSkipPhrase() {
+  if (!isEnsoTemplate() || ensoPhase !== "phrase") return;
+  ensoPhase = "draw";
+  updateZenStepUI();
+  syncEnsoPanel();
+}
+
+function ensoConfirmPhrase() {
+  if (!isEnsoTemplate() || ensoPhase !== "phrase") return;
+  const input = document.getElementById("ensoPhraseInput");
+  const raw = (input?.value || "").trim().slice(0, ENSO_PHRASE_MAX);
+  if (raw) ensoPhrases.push({ text: raw });
+  ensoPhase = "draw";
+  updateZenStepUI();
+  syncEnsoPanel();
+}
+
+function ensoDrawAnother() {
+  if (!isEnsoTemplate() || ensoPhase !== "draw") return;
+  if (ensoCirclesDone >= ENSO_MAX_CIRCLES) {
+    showToast(t("enso.maxCircles"));
+    return;
+  }
+  updateZenStepUI();
+  syncEnsoPanel();
+  showToast(t("enso.againHint"));
+}
+
+const LOTUS_GUIDE_ALPHA = 0.15;
+const LOTUS_LAYER_COUNT = 3;
+/** radius scale, petal count, rotation offset per layer (inner → outer) */
+const LOTUS_LAYER_SPEC = [
+  { scale: 0.34, petals: 6, rot: 0 },
+  { scale: 0.58, petals: 8, rot: Math.PI / 8 },
+  { scale: 0.86, petals: 8, rot: 0 },
+];
+
+function isLotusLayersTemplate(id = zenTemplateId) {
+  return id === "lotus_layers";
+}
+
+function resetLotusLayersState() {
+  lotusLayerStep = 0;
+  lotusOutlineOnly = false;
+  lotusGuidesVisible = true;
+}
+
+/** Single petal outline (stroke only) pointing outward from center. */
+function drawLotusPetalOutline(c, cx, cy, dist, angle, alpha, lineW) {
+  const a = Math.min(alpha, LOTUS_GUIDE_ALPHA);
+  const tipX = cx + Math.cos(angle) * dist;
+  const tipY = cy + Math.sin(angle) * dist;
+  const base = dist * 0.22;
+  const baseX = cx + Math.cos(angle) * base;
+  const baseY = cy + Math.sin(angle) * base;
+  const perp = angle + Math.PI / 2;
+  const spread = dist * 0.22;
+  const leftX = cx + Math.cos(angle) * (dist * 0.55) + Math.cos(perp) * spread;
+  const leftY = cy + Math.sin(angle) * (dist * 0.55) + Math.sin(perp) * spread;
+  const rightX = cx + Math.cos(angle) * (dist * 0.55) - Math.cos(perp) * spread;
+  const rightY = cy + Math.sin(angle) * (dist * 0.55) - Math.sin(perp) * spread;
+  c.save();
+  c.strokeStyle = `rgba(226,181,90,${a})`;
+  c.lineWidth = lineW;
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  c.beginPath();
+  c.moveTo(baseX, baseY);
+  c.quadraticCurveTo(leftX, leftY, tipX, tipY);
+  c.quadraticCurveTo(rightX, rightY, baseX, baseY);
+  c.stroke();
+  c.restore();
+}
+
+function drawLotusLayerGuides(c, cx, cy, r, layerIndex, alpha, lineW) {
+  const spec = LOTUS_LAYER_SPEC[layerIndex] || LOTUS_LAYER_SPEC[0];
+  const dist = r * spec.scale;
+  for (let i = 0; i < spec.petals; i++) {
+    const angle = (i / spec.petals) * Math.PI * 2 - Math.PI / 2 + spec.rot;
+    drawLotusPetalOutline(c, cx, cy, dist, angle, alpha, lineW);
+  }
+  if (layerIndex === 0) {
+    c.save();
+    c.strokeStyle = `rgba(226,181,90,${Math.min(alpha, LOTUS_GUIDE_ALPHA)})`;
+    c.lineWidth = lineW * 0.9;
+    c.beginPath();
+    c.arc(cx, cy, r * 0.08, 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+  }
+}
+
+/** Outer silhouette only — one continuous flower outline (outer petals). */
+function drawLotusOuterOutline(c, cx, cy, r, alpha, lineW) {
+  drawLotusLayerGuides(c, cx, cy, r, 2, alpha, lineW);
+}
+
+function syncLotusLayersPanel() {
+  const panel = document.getElementById("lotusLayersPanel");
+  if (!panel) return;
+  const show = appMode === "zen" && isLotusLayersTemplate();
+  panel.style.display = show ? "flex" : "none";
+  if (!show) return;
+  const outlineBtn = document.getElementById("lotusOutlineBtn");
+  const guideBtn = document.getElementById("lotusGuideBtn");
+  const nextBtn = document.getElementById("lotusLayerNextBtn");
+  if (outlineBtn) {
+    outlineBtn.classList.toggle("active", lotusOutlineOnly);
+    outlineBtn.setAttribute("aria-pressed", String(lotusOutlineOnly));
+    outlineBtn.textContent = t("lotusLayers.outlineOnly");
+  }
+  if (guideBtn) {
+    guideBtn.classList.toggle("active", !lotusGuidesVisible);
+    guideBtn.setAttribute("aria-pressed", String(!lotusGuidesVisible));
+    guideBtn.textContent = lotusGuidesVisible
+      ? t("lotusLayers.hideGuides")
+      : t("lotusLayers.showGuides");
+  }
+  if (nextBtn) {
+    nextBtn.style.display = "inline-flex";
+    if (lotusOutlineOnly) {
+      nextBtn.textContent = t("lotusLayers.outlineDone");
+    } else if (lotusLayerStep >= LOTUS_LAYER_COUNT - 1) {
+      nextBtn.textContent = t("lotusLayers.allDone");
+    } else {
+      nextBtn.textContent = t("lotusLayers.layerDone");
+    }
+  }
+}
+
+function toggleLotusOutlineOnly() {
+  if (!isLotusLayersTemplate()) return;
+  lotusOutlineOnly = !lotusOutlineOnly;
+  // Switching path keeps strokes; reset layer index for guide focus only
+  lotusLayerStep = 0;
+  updateZenStepUI();
+  syncLotusLayersPanel();
+  showToast(lotusOutlineOnly ? t("lotusLayers.outlineHint") : t("lotusLayers.hint0"));
+}
+
+function toggleLotusGuides() {
+  if (!isLotusLayersTemplate()) return;
+  lotusGuidesVisible = !lotusGuidesVisible;
+  syncLotusLayersPanel();
+}
+
+function lotusAdvanceLayer() {
+  if (!isLotusLayersTemplate()) return;
+  if (lotusOutlineOnly) {
+    showToast(t("lotusLayers.outlineReady"));
+    return;
+  }
+  if (lotusLayerStep >= LOTUS_LAYER_COUNT - 1) {
+    showToast(t("lotusLayers.allDoneToast"));
+    return;
+  }
+  lotusLayerStep += 1;
+  updateZenStepUI();
+  syncLotusLayersPanel();
+  showToast(t(`lotusLayers.hint${lotusLayerStep}`));
+}
 
 const ZEN_TEMPLATES = {
   circle: {
@@ -1136,6 +1461,44 @@ const ZEN_TEMPLATES = {
       },
     ],
   },
+  enso: {
+    id: "enso",
+    name: "圓相一日一筆",
+    guideRadius: 0.42,
+    kind: "enso",
+    steps: [
+      {
+        hint: "吸氣畫半圈，呼氣畫另一半。圓唔使完美。",
+        draw(cx, cy, r, a, lw) {
+          drawEnsoGuideRing(ctx, cx, cy, r, Math.min(a, ENSO_GUIDE_ALPHA), lw, true);
+        },
+      },
+    ],
+  },
+  lotus_layers: {
+    id: "lotus_layers",
+    name: "蓮瓣三層",
+    guideRadius: 0.44,
+    kind: "lotus_layers",
+    steps: [
+      {
+        hint: "由中心向外，一層層描花瓣",
+        draw(cx, cy, r, a, lw) {
+          for (let i = 0; i < LOTUS_LAYER_COUNT; i++) {
+            drawLotusLayerGuides(
+              ctx,
+              cx,
+              cy,
+              r,
+              i,
+              Math.min(a, LOTUS_GUIDE_ALPHA) * (0.55 + i * 0.15),
+              lw
+            );
+          }
+        },
+      },
+    ],
+  },
 };
 function getDominantColor() {
   if (appMode === "sumi") return sumiDominantColor();
@@ -1166,9 +1529,11 @@ function restoreCardUI(mode) {
   } else {
     drawing.style.display = "flex";
     actions.innerHTML = `
-      <button class="btn-secondary" onclick="showTerms()">${t("card.terms")}</button>
-      <button class="btn-secondary" onclick="saveCard()">${t("card.save")}</button>
-      <button class="btn-primary" onclick="finishFromCard()">${t("card.home")}</button>
+      <button class="btn-primary" onclick="saveCard()">${t("card.save")}</button>
+      <button class="btn-secondary" onclick="shareCard()">${t("card.share")}</button>
+      <button class="btn-secondary" onclick="finishFromCard()">${t("card.home")}</button>
+      <button class="btn-text card-terms" onclick="showFeedback()">${t("card.feedback")}</button>
+      <button class="btn-text card-terms" onclick="showTerms()">${t("card.terms")}</button>
     `;
   }
 }
@@ -1225,6 +1590,12 @@ function refreshToolLabels(collapsed = toolsCollapsed) {
   if (undo) undo.title = t("tools.undoTitle");
   const eraser = document.getElementById("eraserBtn");
   if (eraser) eraser.title = t("tools.eraserTitle");
+  const clearBtn = document.getElementById("clearPaperBtn");
+  if (clearBtn) {
+    clearBtn.title = t("tools.clear");
+    clearBtn.setAttribute("aria-label", t("tools.clearAria"));
+  }
+  updateSoundButton();
 }
 
 function refreshSumiDotLabels() {
@@ -1520,13 +1891,32 @@ class TrailBuffer {
   constructor(maxLen) {
     this.maxLen = maxLen || 20;
     this.points = [];
+    this.lastPos = null;
+    this.lastTime = 0;
+    this.currentMaxLen = maxLen || 20;
   }
   reset() {
     this.points = [];
+    this.lastPos = null;
+    this.lastTime = 0;
+    this.currentMaxLen = this.maxLen;
   }
   add(x, y) {
+    const now = Date.now();
+    if (this.lastPos && this.lastTime) {
+      const dt = now - this.lastTime;
+      if (dt > 0) {
+        const dx = x - this.lastPos.x;
+        const dy = y - this.lastPos.y;
+        const speed = Math.sqrt(dx * dx + dy * dy) / dt;
+        // 快=長尾，慢=短尾：0-2px/ms → 10-30 點
+        this.currentMaxLen = Math.min(30, Math.max(10, Math.round(10 + speed * 40)));
+      }
+    }
+    this.lastPos = { x, y };
+    this.lastTime = now;
     this.points.push({ x, y });
-    if (this.points.length > this.maxLen) this.points.shift();
+    if (this.points.length > this.currentMaxLen) this.points.shift();
   }
   draw(targetCtx, color, baseWidth, composite = "lighter") {
     if (this.points.length < 2) return;
@@ -1980,10 +2370,108 @@ function paintEraserRangeIndicator() {
   }
 }
 
+const FREE_GUIDE_ALPHA = 0.15;
+const FREE_GUIDE_KINDS = ["grid", "circles", "horizontal"];
+
+function resetFreeGuidesState() {
+  freeGuidesEnabled = false;
+  freeGuideKind = "circles";
+}
+
+function drawFreeGuides() {
+  if (appMode !== "free" || !freeGuidesEnabled) return;
+  const a = FREE_GUIDE_ALPHA;
+  const cx = canvasW * 0.5;
+  const cy = canvasH * 0.5;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = `rgba(226,181,90,${a})`;
+  ctx.lineWidth = 1.1;
+
+  if (freeGuideKind === "grid") {
+    // 九宮：兩條直、兩條橫
+    const x1 = canvasW / 3;
+    const x2 = (canvasW * 2) / 3;
+    const y1 = canvasH / 3;
+    const y2 = (canvasH * 2) / 3;
+    ctx.beginPath();
+    ctx.moveTo(x1, 0);
+    ctx.lineTo(x1, canvasH);
+    ctx.moveTo(x2, 0);
+    ctx.lineTo(x2, canvasH);
+    ctx.moveTo(0, y1);
+    ctx.lineTo(canvasW, y1);
+    ctx.moveTo(0, y2);
+    ctx.lineTo(canvasW, y2);
+    ctx.stroke();
+  } else if (freeGuideKind === "horizontal") {
+    const n = 4;
+    for (let i = 1; i <= n; i++) {
+      const y = (canvasH * i) / (n + 1);
+      const fade = a * (1 - Math.abs(i - (n + 1) / 2) * 0.08);
+      ctx.strokeStyle = `rgba(200,190,170,${Math.min(fade, 0.18)})`;
+      ctx.beginPath();
+      ctx.moveTo(canvasW * 0.06, y);
+      ctx.lineTo(canvasW * 0.94, y);
+      ctx.stroke();
+    }
+  } else {
+    // 同心圓 (default)
+    const base = Math.min(canvasW, canvasH);
+    for (let i = 0; i < 3; i++) {
+      const r = base * (0.18 + i * 0.14);
+      ctx.strokeStyle = `rgba(226,181,90,${a * (1 - i * 0.12)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function syncFreeGuidesPanel() {
+  const panel = document.getElementById("freeGuidesPanel");
+  if (!panel) return;
+  const show = appMode === "free";
+  panel.style.display = show ? "flex" : "none";
+  if (!show) return;
+  const enableBtn = document.getElementById("freeGuidesEnableBtn");
+  const kinds = document.getElementById("freeGuideKinds");
+  if (enableBtn) {
+    enableBtn.classList.toggle("active", freeGuidesEnabled);
+    enableBtn.setAttribute("aria-pressed", String(freeGuidesEnabled));
+    enableBtn.textContent = t("freeGuides.enable");
+  }
+  if (kinds) kinds.style.display = freeGuidesEnabled ? "flex" : "none";
+  FREE_GUIDE_KINDS.forEach((kind) => {
+    const btn = document.getElementById(`freeGuideKind_${kind}`);
+    if (!btn) return;
+    const on = freeGuidesEnabled && freeGuideKind === kind;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = t(`freeGuides.${kind}`);
+  });
+}
+
+function toggleFreeGuides() {
+  if (appMode !== "free") return;
+  freeGuidesEnabled = !freeGuidesEnabled;
+  // Must not clear strokes — only flip guide visibility
+  syncFreeGuidesPanel();
+}
+
+function setFreeGuideKind(kind) {
+  if (appMode !== "free" || !freeGuidesEnabled) return;
+  if (!FREE_GUIDE_KINDS.includes(kind)) return;
+  freeGuideKind = kind;
+  syncFreeGuidesPanel();
+}
+
 function animateFreeFrame() {
   fadePhase += 0.05 * animationSpeedMultiplier; // reduced-motion: 大幅減速
   drawPaperBackground();
   drawBreathOverlay();
+  drawFreeGuides(); // visual only — excluded from renderPureArtwork/export
   const preview =
     drawing && currentStroke.length
       ? {
@@ -2029,6 +2517,7 @@ function animateZenFrame() {
   if (zenTraceLayer) {
     ctx.drawImage(zenTraceLayer, 0, 0, canvasW, canvasH);
   }
+  if (isEnsoTemplate()) drawEnsoPhrasesOn(ctx, canvasW, canvasH);
   if (drawing && currentStroke.length && !isEraser) {
     const brush = getZenBrushSize(false);
     strokeTrail.draw(ctx, currentZenStrokeColor, brush);
@@ -2411,13 +2900,70 @@ function drawZenGuide() {
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, canvasW, canvasH);
 
+  if (isEnsoTemplate()) {
+    if (!ensoGuidesVisible) return;
+    // stacked prior rings (fainter)
+    ensoCompletedGuides.forEach((g, i) => {
+      const fade = 0.08 + i * 0.02;
+      drawEnsoGuideRing(ctx, cx, cy, r * (1 - i * 0.04), fade, 1.1, !!g.gap);
+    });
+    // current ring
+    if (ensoCirclesDone < ENSO_MAX_CIRCLES || ensoPhase === "phrase") {
+      drawEnsoGuideRing(ctx, cx, cy, r, ENSO_GUIDE_ALPHA, 1.25, ensoGapOn);
+    }
+    return;
+  }
+
+  if (isLotusLayersTemplate()) {
+    if (!lotusGuidesVisible) return;
+    if (lotusOutlineOnly) {
+      drawLotusOuterOutline(ctx, cx, cy, r, LOTUS_GUIDE_ALPHA, 1.2);
+      return;
+    }
+    // ghost completed layers + highlight current
+    for (let i = 0; i < LOTUS_LAYER_COUNT; i++) {
+      if (i < lotusLayerStep) {
+        drawLotusLayerGuides(ctx, cx, cy, r, i, 0.08, 1.0);
+      } else if (i === lotusLayerStep) {
+        drawLotusLayerGuides(ctx, cx, cy, r, i, LOTUS_GUIDE_ALPHA, 1.25);
+      } else {
+        drawLotusLayerGuides(ctx, cx, cy, r, i, 0.06, 1.0);
+      }
+    }
+    return;
+  }
+
   tpl.steps.forEach((step) => {
     step.draw(cx, cy, r, ZEN_GUIDE_GHOST_ALPHA, 1.2);
   });
 }
 
 function updateZenStepUI() {
-  document.getElementById("zenHint").textContent = t("zenPicker.hint");
+  const hint = document.getElementById("zenHint");
+  if (!hint) return;
+  if (isEnsoTemplate()) {
+    if (ensoPhase === "phrase") {
+      hint.textContent = t("enso.phraseHint");
+    } else if (ensoCirclesDone > 0 && ensoCirclesDone < ENSO_MAX_CIRCLES) {
+      hint.textContent = t("enso.hintAgain", { n: ensoCirclesDone, max: ENSO_MAX_CIRCLES });
+    } else if (ensoCirclesDone >= ENSO_MAX_CIRCLES) {
+      hint.textContent = t("enso.hintDone");
+    } else {
+      hint.textContent = t("enso.hint");
+    }
+    syncEnsoPanel();
+    return;
+  }
+  if (isLotusLayersTemplate()) {
+    if (lotusOutlineOnly) {
+      hint.textContent = t("lotusLayers.outlineHint");
+    } else {
+      hint.textContent = t(`lotusLayers.hint${lotusLayerStep}`);
+    }
+    syncLotusLayersPanel();
+    return;
+  }
+  hint.textContent = t("zenPicker.hint");
 }
 
 function advanceZenStep() {
@@ -2433,6 +2979,8 @@ function advanceZenStep() {
 }
 
 const ZEN_PICKER_ITEMS = [
+  { id: "enso", desc: "一日一筆 · 留缺口 · 最多三圈" },
+  { id: "lotus_layers", desc: "三層花瓣 · 可只描外輪廓" },
   { id: "circle", desc: "最簡單 · 4 步 · 適合第一次" },
   { id: "lotus", desc: "經典禪意 · 5 步 · 視覺最豐富" },
   { id: "lotus_mantha", desc: "觀音慈悲 · 4 步 · 雙層八瓣蓮" },
@@ -2448,6 +2996,18 @@ const ZEN_PICKER_ITEMS = [
 ];
 
 const ZEN_TEMPLATE_META = {
+  enso: {
+    englishTitle: "Ensō — One Breath Circle",
+    difficulty: "⭐",
+    timeCost: "約 3 分鐘",
+    symbolism: "一念完整、圓不必完美",
+  },
+  lotus_layers: {
+    englishTitle: "Three-Layer Petals",
+    difficulty: "⭐⭐",
+    timeCost: "約 5 分鐘",
+    symbolism: "由內向外，一層一筆",
+  },
   mandala: {
     englishTitle: "Vairocana Great Mandala",
     difficulty: "⭐⭐⭐⭐⭐",
@@ -2869,9 +3429,108 @@ function sumiAutoMawari() {
   sumiTine(fx, fy, tx, ty, 1.6, SUMI_TINE_U);
 }
 
+const SUMI_RIPPLE_ALPHA = 0.15;
+const SUMI_RIPPLE_COUNT = 4; // within 3–5
+
+function resetSumiRippleGuideState(full = false) {
+  sumiRippleBreathOn = true;
+  sumiRippleGuidesVisible = true;
+  if (full) sumiRippleEnabled = false;
+}
+
+/** Visual-only water-ripple arcs. Never touches sumiDrops / flows / physics. */
+function drawSumiRippleGuides() {
+  if (appMode !== "sumi" || !sumiRippleEnabled || !sumiRippleGuidesVisible) return;
+  const cx = canvasW * 0.5;
+  const cy = canvasH * 0.5;
+  const base = Math.min(canvasW, canvasH);
+  let alpha = SUMI_RIPPLE_ALPHA;
+  if (sumiRippleBreathOn) {
+    // breathSmoothed 0..1 over ~8s cycle → opacity 0.06..0.18
+    alpha = 0.06 + 0.12 * breathSmoothed;
+  }
+  alpha = Math.min(alpha, 0.18);
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (let i = 0; i < SUMI_RIPPLE_COUNT; i++) {
+    const t = i / (SUMI_RIPPLE_COUNT - 1 || 1);
+    const r = base * (0.16 + t * 0.34);
+    const a = alpha * (1 - t * 0.35);
+    // gold with slight ink-grey mix on outer rings
+    const g = Math.round(181 - t * 40);
+    ctx.strokeStyle = `rgba(226,${g},90,${a})`;
+    ctx.lineWidth = 1.15 + t * 0.25;
+    ctx.beginPath();
+    // open arcs (ripple feel), not full circles
+    const start = -Math.PI * 0.92 + t * 0.08;
+    const end = Math.PI * 0.92 - t * 0.08;
+    ctx.arc(cx, cy, r, start, end);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function syncSumiRipplePanel() {
+  const panel = document.getElementById("sumiRipplePanel");
+  if (!panel) return;
+  const show = appMode === "sumi";
+  panel.style.display = show ? "flex" : "none";
+  if (!show) return;
+  const enableBtn = document.getElementById("sumiRippleEnableBtn");
+  const breathBtn = document.getElementById("sumiRippleBreathBtn");
+  const guideBtn = document.getElementById("sumiRippleGuideBtn");
+  const extras = document.getElementById("sumiRippleExtras");
+  if (enableBtn) {
+    enableBtn.classList.toggle("active", sumiRippleEnabled);
+    enableBtn.setAttribute("aria-pressed", String(sumiRippleEnabled));
+    enableBtn.textContent = t("sumiRipple.enable");
+  }
+  if (extras) extras.style.display = sumiRippleEnabled ? "flex" : "none";
+  if (breathBtn) {
+    breathBtn.classList.toggle("active", sumiRippleBreathOn);
+    breathBtn.setAttribute("aria-pressed", String(sumiRippleBreathOn));
+    breathBtn.textContent = t("sumiRipple.breath");
+    breathBtn.style.display = sumiRippleEnabled ? "inline-flex" : "none";
+  }
+  if (guideBtn) {
+    guideBtn.classList.toggle("active", !sumiRippleGuidesVisible);
+    guideBtn.setAttribute("aria-pressed", String(!sumiRippleGuidesVisible));
+    guideBtn.textContent = sumiRippleGuidesVisible
+      ? t("sumiRipple.hideGuides")
+      : t("sumiRipple.showGuides");
+    guideBtn.style.display = sumiRippleEnabled ? "inline-flex" : "none";
+  }
+}
+
+function toggleSumiRippleEnable() {
+  if (appMode !== "sumi") return;
+  sumiRippleEnabled = !sumiRippleEnabled;
+  if (sumiRippleEnabled) {
+    sumiRippleGuidesVisible = true;
+    showToast(t("sumiRipple.hint"), 5000);
+  }
+  syncSumiRipplePanel();
+}
+
+function toggleSumiRippleBreath() {
+  if (appMode !== "sumi" || !sumiRippleEnabled) return;
+  sumiRippleBreathOn = !sumiRippleBreathOn;
+  syncSumiRipplePanel();
+  showToast(sumiRippleBreathOn ? t("sumiRipple.breathOn") : t("sumiRipple.breathOff"));
+}
+
+function toggleSumiRippleGuides() {
+  if (appMode !== "sumi" || !sumiRippleEnabled) return;
+  sumiRippleGuidesVisible = !sumiRippleGuidesVisible;
+  syncSumiRipplePanel();
+}
+
 function animateSumiFrame() {
   sumiAnimFrame++;
   drawWashiBackgroundCached();
+  // Visual guides only — drawn before ink, never mutates drops/flows
+  drawSumiRippleGuides();
   if (!sumiWashing) {
     if (sumiAnimFrame % 3 === 0) sumiApplyFlows();
     if (sumiAnimFrame % 8 === 0) sumiAutoMawari();
@@ -2948,6 +3607,9 @@ function finishSumiWash() {
   sumiWashing = false;
   sumiWashFade = 1;
   setSumiClearBusy(false);
+  // Reset ripple guide toggles; keep template enabled if user had it on
+  resetSumiRippleGuideState(false);
+  syncSumiRipplePanel();
   showToast(t("toast.washDone"));
 }
 
@@ -3008,6 +3670,8 @@ function initSumiBar() {
 function clearSumiCanvas() {
   if (sumiWashing) return;
   if (!sumiDrops.length) {
+    resetSumiRippleGuideState(false);
+    syncSumiRipplePanel();
     showToast(t("toast.washDone"));
     return;
   }
@@ -3128,6 +3792,40 @@ function songAmbienceFadeTo(player, target, sec) {
   player.master.gain.linearRampToValueAtTime(target, t + sec);
 }
 
+function ambienceTrackDisplayName(url) {
+  if (!url) return "";
+  try {
+    const raw = decodeURIComponent(String(url).split("?")[0].split("/").pop() || "");
+    return raw.replace(/\.mp3$/i, "").trim();
+  } catch {
+    return String(url)
+      .replace(/^.*\//, "")
+      .replace(/\.mp3$/i, "")
+      .trim();
+  }
+}
+
+function updateAmbienceTrackLabel(url) {
+  const el = document.getElementById("ambienceTrackLabel");
+  if (!el) return;
+  const name = ambienceTrackDisplayName(url);
+  if (!name) {
+    el.hidden = true;
+    el.textContent = "";
+    el.removeAttribute("title");
+    el.classList.remove("is-muted");
+    return;
+  }
+  el.hidden = false;
+  el.textContent = name;
+  el.title = name;
+  el.classList.toggle("is-muted", !!soundMuted);
+}
+
+function clearAmbienceTrackLabel() {
+  updateAmbienceTrackLabel("");
+}
+
 function songAmbiencePlayTrack(player) {
   if (player.stopped) return;
   player.advancing = false;
@@ -3138,6 +3836,7 @@ function songAmbiencePlayTrack(player) {
   const playPromise = player.el.play();
   if (playPromise) playPromise.catch(() => {});
   songAmbienceFadeTo(player, player._baseGain, SONG_FADE_IN_SEC);
+  updateAmbienceTrackLabel(url);
 }
 
 function songAmbienceTimeUpdate(player) {
@@ -3151,15 +3850,28 @@ function songAmbienceTimeUpdate(player) {
   }
 }
 
-function songAmbienceAdvance(player) {
+function songAmbienceAdvance(player, fromError) {
   if (player.stopped || player.advancing) return;
   player.advancing = true;
+  if (fromError) {
+    player.failCount = (player.failCount || 0) + 1;
+    if (player.failCount >= player.playlist.length) {
+      player.stopped = true;
+      player.advancing = false;
+      console.warn("[MindfulCanvas] Ambience stopped: all tracks failed to load");
+      clearAmbienceTrackLabel();
+      return;
+    }
+  } else {
+    player.failCount = 0;
+  }
   player.trackIdx += 1;
   if (player.trackIdx >= player.playlist.length) {
     player.playlist = shuffleSongList();
     player.trackIdx = 0;
   }
   setTimeout(() => {
+    player.advancing = false;
     if (!player.stopped) songAmbiencePlayTrack(player);
   }, 280);
 }
@@ -3184,6 +3896,7 @@ function createSongAmbience(type) {
     _baseGain: baseGain,
     playlist: shuffleSongList(),
     trackIdx: 0,
+    failCount: 0,
     stopped: false,
     advancing: false,
     fadeScheduled: false,
@@ -3193,7 +3906,7 @@ function createSongAmbience(type) {
 
   el.addEventListener("timeupdate", player.onTimeUpdate);
   el.addEventListener("ended", player.onEnded);
-  el.addEventListener("error", () => songAmbienceAdvance(player));
+  el.addEventListener("error", () => songAmbienceAdvance(player, true));
   songAmbiencePlayTrack(player);
   return player;
 }
@@ -3269,15 +3982,15 @@ function playZenDrawSfx(isStart) {
   const freq = pentatonic[Math.floor(Math.random() * pentatonic.length)];
 
   playBrushNoise(ac, t, {
-    bandFreq: 520 + Math.random() * 280,
-    bandQ: 0.6,
-    volume: isStart ? 0.014 : 0.009,
-    duration: isStart ? 0.09 : 0.06,
-    noiseGain: 0.28,
+    bandFreq: 480 + Math.random() * 240,
+    bandQ: 0.55,
+    volume: isStart ? 0.01 : 0.006,
+    duration: isStart ? 0.08 : 0.05,
+    noiseGain: 0.22,
   });
 
-  if (isStart || Math.random() < 0.28) {
-    playSoftTone(ac, t, freq, isStart ? 0.005 : 0.003, isStart ? 0.35 : 0.22);
+  if (isStart || Math.random() < 0.22) {
+    playSoftTone(ac, t, freq, isStart ? 0.0035 : 0.002, isStart ? 0.32 : 0.2);
   }
 }
 
@@ -3288,15 +4001,16 @@ function playFreeDrawSfx(isStart) {
   const t = ac.currentTime;
 
   playBrushNoise(ac, t, {
-    bandFreq: 380 + Math.random() * 220,
-    bandQ: 0.85,
-    volume: isStart ? 0.011 : 0.007,
-    duration: 0.065,
-    noiseGain: 0.32,
+    bandFreq: 340 + Math.random() * 180,
+    bandQ: 0.75,
+    volume: isStart ? 0.008 : 0.005,
+    duration: 0.055,
+    noiseGain: 0.24,
   });
 }
 
 function playDrawSfx(isStart) {
+  if (soundMuted) return;
   try {
     const now = Date.now();
     const throttle = appMode === "zen" ? (isStart ? 0 : 130) : isStart ? 0 : 95;
@@ -3313,6 +4027,7 @@ function playDrawSfx(isStart) {
 function fadeOutAndClose(player) {
   if (!player) return;
   player.stopped = true;
+  clearAmbienceTrackLabel();
   try {
     if (player.el) {
       player.el.removeEventListener("timeupdate", player.onTimeUpdate);
@@ -3333,10 +4048,71 @@ function fadeOutAndClose(player) {
   }
 }
 
+function applySoundMute() {
+  const player = zenAudio || freeAudio;
+  if (player && !player.stopped) {
+    songAmbienceFadeTo(player, soundMuted ? 0 : player._baseGain, 0.3);
+  }
+  updateSoundButton();
+  const trackEl = document.getElementById("ambienceTrackLabel");
+  if (trackEl && !trackEl.hidden) {
+    trackEl.classList.toggle("is-muted", !!soundMuted);
+  }
+}
+
+function updateSoundButton() {
+  const btn = document.getElementById("soundBtn");
+  if (!btn) return;
+  btn.textContent = soundMuted ? t("canvas.soundOff") : t("canvas.soundOn");
+  btn.setAttribute("aria-pressed", soundMuted ? "true" : "false");
+  btn.setAttribute("aria-label", t("canvas.soundAria"));
+}
+
+function toggleSound() {
+  soundMuted = !soundMuted;
+  try {
+    localStorage.setItem("mindful-sound", soundMuted ? "off" : "on");
+  } catch {
+    /* private mode */
+  }
+  applySoundMute();
+}
+
+function clearPaper() {
+  if (drawing) return;
+  if (appMode === "sumi") {
+    clearSumiCanvas();
+    return;
+  }
+  if (appMode === "zen") {
+    zenTouchStrokes = [];
+    zenTouchCount = 0;
+    strokeCount = 0;
+    if (isEnsoTemplate()) resetEnsoState();
+    if (isLotusLayersTemplate()) resetLotusLayersState();
+    redrawZenTraceLayer();
+    updateZenStepUI();
+    syncEnsoPanel();
+    syncLotusLayersPanel();
+    updateUndoButton();
+    showToast(t("toast.paperCleared"));
+    return;
+  }
+  strokeHistory = [];
+  strokeCount = 0;
+  fadePhase = 0;
+  particles = [];
+  currentStroke = [];
+  redrawFreeArtLayer();
+  updateUndoButton();
+  showToast(t("toast.paperCleared"));
+}
+
 function startZenAmbience() {
   stopZenAmbience();
   try {
     zenAudio = createSongAmbience("zen");
+    if (soundMuted) songAmbienceFadeTo(zenAudio, 0, 0.05);
   } catch (e) {
     console.warn("[MindfulCanvas] Zen ambience failed:", e);
   }
@@ -3353,6 +4129,7 @@ function startFreeAmbience() {
   stopFreeAmbience();
   try {
     freeAudio = createSongAmbience("free");
+    if (soundMuted) songAmbienceFadeTo(freeAudio, 0, 0.05);
   } catch (e) {
     console.warn("[MindfulCanvas] Free ambience failed:", e);
   }
@@ -3373,7 +4150,11 @@ function setCanvasModeUI(mode) {
   freeUI.classList.toggle("zen-tools", mode === "zen");
   document.getElementById("zenOverlay").style.display = mode === "zen" ? "block" : "none";
   const tikseBtn = document.getElementById("zenTikseBtn");
-  if (tikseBtn) tikseBtn.style.display = mode === "zen" ? "inline-flex" : "none";
+  // Tikse grid is for complex thangka templates — hide for ensō
+  if (tikseBtn) {
+    const showTikse = mode === "zen" && !isEnsoTemplate() && !isLotusLayersTemplate();
+    tikseBtn.style.display = showTikse ? "inline-flex" : "none";
+  }
   document.getElementById("sumiUI").style.display = mode === "sumi" ? "flex" : "none";
   document.getElementById("canvasTitle").textContent =
     mode === "zen"
@@ -3382,6 +4163,10 @@ function setCanvasModeUI(mode) {
         ? t("canvas.titles.sumi")
         : t("canvas.titles.free");
   document.getElementById("completeBtn").style.display = "";
+  syncEnsoPanel();
+  syncLotusLayersPanel();
+  syncSumiRipplePanel();
+  syncFreeGuidesPanel();
 }
 
 function startCanvasLoop() {
@@ -3556,6 +4341,7 @@ function renderPureArtwork(targetCtx, w, h) {
 
   if (currentScene === "zen") {
     zenTouchStrokes.forEach((s) => drawZenTraceStroke(s, ictx));
+    if (isEnsoTemplate()) drawEnsoPhrasesOn(ictx, w, h);
   } else {
     strokeHistory.forEach((s) => {
       if (s.eraser) {
@@ -4185,6 +4971,7 @@ function startFreeMode() {
   appMode = "free";
   currentScene = "free";
   resetCanvasState();
+  resetFreeGuidesState();
   setDefaultFreeBrushSize();
   setToolsCollapsed(false);
   setCanvasModeUI(true);
@@ -4192,6 +4979,7 @@ function startFreeMode() {
   setTimeout(() => {
     resizeCanvas();
     startFreeAmbience();
+    syncFreeGuidesPanel();
     showToast(getSceneGuidance("free"), 8000);
     startFadeEffect();
     touchToolsActivity();
@@ -4203,6 +4991,7 @@ function startSumiMode() {
   appMode = "sumi";
   currentScene = "sumi";
   resetCanvasState();
+  resetSumiRippleGuideState(true);
   setCanvasModeUI("sumi");
   initSumiBar();
   selectSumiColor(0);
@@ -4210,6 +4999,7 @@ function startSumiMode() {
   setTimeout(() => {
     resizeCanvas();
     startFreeAmbience();
+    syncSumiRipplePanel();
     showToast(getSceneGuidance("sumi"), 8000);
     resetSumiUndoStack();
     startCanvasLoop();
@@ -4222,6 +5012,9 @@ function startZenMode(templateId) {
   zenTemplateId = templateId;
   zenStepIndex = 0;
   showZenTikseGrid = false;
+  resetEnsoState();
+  resetLotusLayersState();
+  resetFreeGuidesState();
   const tikseBtn = document.getElementById("zenTikseBtn");
   if (tikseBtn) {
     tikseBtn.classList.remove("active");
@@ -4241,8 +5034,15 @@ function startZenMode(templateId) {
     resizeZenTraceLayer();
     zenStartTime = Date.now();
     updateZenStepUI();
+    syncEnsoPanel();
+    syncLotusLayersPanel();
     startZenAmbience();
-    showToast(getSceneGuidance("zen"), 8000);
+    const zenToast = isEnsoTemplate()
+      ? t("enso.hint")
+      : isLotusLayersTemplate()
+        ? t("lotusLayers.hint0")
+        : getSceneGuidance("zen");
+    showToast(zenToast, 8000);
     startCanvasLoop();
     updateUndoButton();
   }, 100);
@@ -4277,7 +5077,13 @@ function goHome() {
   canvas.classList.remove("eraser-cursor");
   zenTemplateId = "lotus";
   zenStepIndex = 0;
+  resetEnsoState();
+  resetLotusLayersState();
+  resetFreeGuidesState();
   document.getElementById("zenHint").textContent = t("zenPicker.hint");
+  syncEnsoPanel();
+  syncLotusLayersPanel();
+  syncFreeGuidesPanel();
   document.getElementById("freeModeUI").classList.remove("zen-tools");
   showScreen("welcome");
   restartWelcomeEnterAnimation();
@@ -4525,8 +5331,16 @@ function drawCardBrandFooter(sctx, w, isZenCard) {
   sctx.fillText(line2, x, footBaseY + 16);
 }
 
-function saveCard() {
-  if (typeof gtag === "function") gtag("event", "card_save");
+function downloadCardBlob(blob) {
+  const link = document.createElement("a");
+  link.download = "mindful-canvas-card.png";
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showToast(t("toast.saveDone"));
+}
+
+function paintCardToBlob(done) {
   const saveCanvas = document.createElement("canvas");
   const w = 1080;
   const h = 1440;
@@ -4564,29 +5378,56 @@ function saveCard() {
 
     drawCardBrandFooter(sctx, w, isZenCard);
 
-    saveCanvas.toBlob(async (blob) => {
-      if (navigator.share && navigator.canShare) {
-        const file = new File([blob], "mindful-canvas-card.png", { type: "image/png" });
-        if (navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: "覺知畫布 Mindful Canvas" });
-            if (typeof gtag === "function") gtag("event", "card_share");
-            showToast(t("toast.shareDone"));
-            return;
-          } catch (e) {
-            // Share cancelled or failed — fall through to download
-          }
-        }
-      }
-      const link = document.createElement("a");
-      link.download = "mindful-canvas-card.png";
-      link.href = URL.createObjectURL(blob);
-      link.click();
-      URL.revokeObjectURL(link.href);
-      showToast(t("toast.saveDone"));
+    saveCanvas.toBlob((blob) => {
+      if (blob) done(blob);
     }, "image/png");
   };
   artworkImg.src = document.getElementById("cardImage").src;
+}
+
+function saveCard() {
+  if (typeof gtag === "function") gtag("event", "card_save");
+  paintCardToBlob(downloadCardBlob);
+}
+
+function shareCard() {
+  paintCardToBlob(async (blob) => {
+    if (typeof navigator.share !== "function") {
+      downloadCardBlob(blob);
+      return;
+    }
+    const file = new File([blob], "mindful-canvas-card.png", { type: "image/png" });
+    const withFile = { files: [file], title: "覺知畫布 Mindful Canvas" };
+    const withUrl = {
+      title: "覺知畫布 Mindful Canvas",
+      text: "覺知畫布——紙墨夜色入面畫一筆，讓心安靜",
+      url:
+        typeof location !== "undefined" && location.href
+          ? location.href.split("#")[0]
+          : "https://mindful-canvas-nine.vercel.app/",
+    };
+
+    async function tryShare(data) {
+      if (typeof navigator.canShare === "function" && !navigator.canShare(data)) {
+        return "unsupported";
+      }
+      try {
+        await navigator.share(data);
+        if (typeof gtag === "function") gtag("event", "card_share");
+        showToast(t("toast.shareDone"));
+        return "shared";
+      } catch (e) {
+        if (e && e.name === "AbortError") return "abort";
+        return "failed";
+      }
+    }
+
+    let result = await tryShare(withFile);
+    if (result === "shared" || result === "abort") return;
+    result = await tryShare(withUrl);
+    if (result === "shared" || result === "abort") return;
+    downloadCardBlob(blob);
+  });
 }
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -5140,6 +5981,7 @@ initParticleToggle();
 registerServiceWorker();
 startWelcomeAmbient();
 refreshGalleryBadge();
+updateSoundButton();
 
 let resizeTimer = null;
 window.addEventListener("resize", () => {
@@ -5170,12 +6012,29 @@ window.skipFeedback = skipFeedback;
 window.generateCard = generateCard;
 window.advanceZenStep = advanceZenStep;
 window.clearSumiCanvas = clearSumiCanvas;
+window.toggleSumiRippleEnable = toggleSumiRippleEnable;
+window.toggleSumiRippleBreath = toggleSumiRippleBreath;
+window.toggleSumiRippleGuides = toggleSumiRippleGuides;
+window.toggleFreeGuides = toggleFreeGuides;
+window.setFreeGuideKind = setFreeGuideKind;
 window.toggleToolsPanel = toggleToolsPanel;
 window.toggleEraser = toggleEraser;
 window.toggleZenTikseGrid = toggleZenTikseGrid;
+window.toggleEnsoGap = toggleEnsoGap;
+window.toggleEnsoGuides = toggleEnsoGuides;
+window.ensoMarkCircleDone = ensoMarkCircleDone;
+window.ensoSkipPhrase = ensoSkipPhrase;
+window.ensoConfirmPhrase = ensoConfirmPhrase;
+window.ensoDrawAnother = ensoDrawAnother;
+window.toggleLotusOutlineOnly = toggleLotusOutlineOnly;
+window.toggleLotusGuides = toggleLotusGuides;
+window.lotusAdvanceLayer = lotusAdvanceLayer;
 window.undoLastAction = undoLastAction;
 window.showTerms = showTerms;
 window.saveCard = saveCard;
+window.shareCard = shareCard;
+window.toggleSound = toggleSound;
+window.clearPaper = clearPaper;
 window.finishFromCard = finishFromCard;
 window.closeTerms = closeTerms;
 window.openGallery = openGallery;
