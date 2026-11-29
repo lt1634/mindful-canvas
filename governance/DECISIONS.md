@@ -68,3 +68,20 @@
 **理由**：原狀態係同一張標籤表抄咗兩份（`MODE_LABELS` / `modeLabel`，字串逐個相同）、枚舉寫第三份、header/meta 名 client server 各寫一次 —— 改一個 mode 名要同時改兩個檔案，漏一邊就 Telegram 顯示原值。
 **反對方案**：合併埋 `src/i18n/*` 同 `src/logic.js` 嘅模式文案（❌ 語義唔同：介面文案可切換語言、有 emoji 長句，呢度係回饋記錄用固定中文名 —— 按 ADR-006 唔合併）；全部搬入 `js/`（❌ server function import 唔到 browser 目錄以外，反而製造跨層依賴）。
 **驗法**：`vitest` 44/44（新 8 條寫死期望值）；`check.sh` D8 —— `js/app.js` / `api/feedback.js` 出現標籤字面值即 `exit 1`（反向驗證已做）；`sw.js` PRECACHE 已補該檔（冇咗 offline 會 import 失敗）。
+
+---
+
+## ADR-008 · Lint 覆蓋率（T15）· 已執行（commit `7f6bad9`）
+
+**決定**：由 `eslint.config.js` 嘅 `ignores` 移除 `js/app.js` 同 `sw.js`，令 lint 覆蓋全部原始碼；`check.sh` 加 N11 防止有人再加返 ignore。
+**理由**：`js/app.js` 佔 57% LOC 卻一直被 ignore —— 「`eslint .` 0 問題」係假象（實際覆蓋 43%）。實測放番出嚟只係 29 個 warning、0 error，成本幾乎零。
+**反對方案**：維持 ignore（假嘅綠燈，違反 Enforceable Architecture）；同時設 `--max-warnings 0`（會即刻紅，屬行為改變，留待有需要先講）。
+**驗法**：`npm run validate` exit 0；`check.sh` N11 反向驗證（塞返 `"js/app.js"` 入 ignores → exit 1）。
+
+---
+
+## ADR-009 · T5 模組化策略（更新 ADR-004）· slice 1 已執行（`1c316ee`）
+
+**決定**：逐塊搬，第一刀揀**零依賴純資料**（`ZEN_PICKER_ITEMS`＋`ZEN_TEMPLATE_META` → `src/zen-picker.js`）；下一刀先出 `ZEN_TEMPLATES` 嘅依賴閉包圖先搬。
+**理由**：`ZEN_TEMPLATES`（968 行）入面嘅 `steps` 引用 11 個 `drawZen*` helper 同 3 個常數 —— 冇閉包分析就搬會製造半成品，spec 明禁。
+**驗法**：e2e 22/22（瀏覽器實際 import 成功）、`vitest` 48/48、`check.sh` N10 自動稽核 PRECACHE、`js/app.js` 6,203 → 6,124 行。

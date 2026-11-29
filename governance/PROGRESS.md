@@ -69,6 +69,21 @@ ci.yml ── lint/test/e2e；deploy job 有手動 cp 檔案複製清單
 
 ---
 
+## 第 3 輪 · 閉環記錄（2026-11-29，`main` 直接做）
+
+| 項目              | 內容                                                                                                                                                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **T14**           | 診斷：2 條 e2e 失敗都係**測試過時、唔係功能壞** —— ① `welcome.sub` 文案喺 in-flight 改咗（舊字串只存在於測試）；② `ZEN_PICKER_ITEMS` 由 12 加到 14 個（app 實際渲染 14 張卡，測試仲 assert 12）。改 3 行斷言＋加註解指明同步位 → `a724ac1`；**e2e 18/4 → 22/0（連跑 2 次）**                                  |
+| **T7**            | `scripts/build-site.sh` 構建時由 `_site` 內容生成 `sw.js` PRECACHE（排除 Songs/、og-share.png、規格圖、sw.js 自身、dotfile）＋自檢每項存在；**生成清單同人手清單逐項一致（15 項，集合 diff 空）**。`check.sh` 加 N9（唔准過時項）／N10（js/src/css 每個檔都要入 PRECACHE —— 正正捉到 T4 嗰種漏補）→ `be4b29e` |
+| **T15（新發現）** | `eslint.config.js` 嘅 `ignores` 有 `js/app.js`（57% LOC）同 `sw.js` —— **「eslint 0 問題」一直只覆蓋 43% LOC**。放番出嚟實測：app.js 0 error/28 warnings、sw.js 0 error/1 warning → exit 0，零 code 改動。加 N11 防回歸（反向 exit 1）→ `7f6bad9`                                                             |
+| **T5 slice 1**    | 搬出 `ZEN_PICKER_ITEMS`＋`ZEN_TEMPLATE_META`（純資料、零外部依賴）→ `src/zen-picker.js`；`js/app.js` **6,203 → 6,124 行**；新 `tests/unit/zen-picker.test.js` 4 條不變量；sw PRECACHE 補項（N10 稽核）→ `1c316ee`                                                                                             |
+| **驗證輸出**      | `vitest 48/48`（44 → 48）、`npm run validate exit=0`、`check.sh 12 條全 ✓ exit=0`（N11 反向 exit 1）、**e2e 22/22**、app.js 已入 lint 範圍                                                                                                                                                                    |
+| **狀態**          | ✅ **第 3 輪閉環**（T14 / T7 / T15 / T5-slice1 = done）；T5 slice 2 未做                                                                                                                                                                                                                                      |
+
+**T5 slice 2 點解未做**：`ZEN_TEMPLATES`（968 行）唔係純資料 —— 入面嘅 `steps` 引用咗 **11 個 `drawZen*` helper**（L2568–2784）同 **3 個常數**（`ENSO_GUIDE_ALPHA` / `LOTUS_GUIDE_ALPHA` / `LOTUS_LAYER_COUNT`），搬之前要先出依賴閉包，否則一搬就散（半成品比唔做更糟 —— spec 明禁）。
+
+---
+
 ## 第 2 輪 · 閉環記錄（2026-11-29，`main` 直接做 —— 分支已合併 ff 入 `main`）
 
 | 項目             | 內容                                                                                                                                                                                                                                                                       |
