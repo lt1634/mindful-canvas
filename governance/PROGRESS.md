@@ -93,5 +93,6 @@ ci.yml ── lint/test/e2e；deploy job 有手動 cp 檔案複製清單
 
 - **ADR-002 已批**（Tim 以 `/goal` 文本確認「ADR-002 已批方式」＝本地 commit，唔 push）。
 - **ADR-005**：worktree 未共享 `node_modules`，改用符號連結啟用（見 DECISIONS.md）。
-- **e2e 冇 baseline**：`npx playwright test` 未跑（需 `playwright install chromium`）→ T13。
-- **未 push**：`main` 上 1 個 checkpoint commit、`chore/entropy-r1` 上 3 個 commit 全部只在本機；合併返 `main` 定保留分支，等 Tim 話。
+- **e2e 冇 baseline**：`npx playwright test` → **22 條測試全部 launch 失敗**（`Executable doesn't exist … chrome-headless-shell-mac-arm64`，瀏覽器未安裝）→ T13；裝瀏覽器要 `npx playwright install chromium`（~150MB 下載），**涉及外部網絡下載，等 Tim 一句先做**。
+- **husky 鉤子喺 worktree 內冇觸發**：`core.hooksPath=.husky/_`，但 worktree 內 4 個 commit 冇跑 lint-staged/pre-commit（對比主樹 T0 commit 有完整鉤子輸出）。因此每步改完我都**手動**跑 `prettier --check` / `eslint` / `vitest`；最終 `npm run validate` = **exit 0**（format:check + lint + 36/36）。
+- **未 push**：`main` 上 1 個 checkpoint commit（`67d45bb`）、`chore/entropy-r1` 上 6 個 commit（`ba06989`→`1469927`）全部只在本機；合併返 `main` 定保留分支，等 Tim 話。
