@@ -67,16 +67,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Prepare static site
-        run: |
-          mkdir -p _site/css _site/js _site/src _site/src/i18n _site/Songs _site/assets
-          cp index.html manifest.json sw.js icon-192.png icon-512.png _site/
-          cp -r assets/* _site/assets/
-          cp css/style.css _site/css/
-          cp js/app.js js/gallery.js js/feedback.js _site/js/
-          cp src/logic.js _site/src/
-          cp -r src/i18n _site/src/
-          cp Songs/*.mp3 _site/Songs/ 2>/dev/null || true
-          cp .nojekyll _site/ 2>/dev/null || touch _site/.nojekyll
+        # 檔案清單嘅 SSOT 喺 scripts/build-site.sh（目錄結構驅動），唔再手寫 cp 列表
+        run: bash scripts/build-site.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

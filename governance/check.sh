@@ -39,6 +39,16 @@ else
   ok "N2 js/app.js = $app_lines 行（上限 6900；baseline 6193）"
 fi
 
+# T12: 部署清單嘅 SSOT 喺 scripts/build-site.sh，唔准喺 ci.yml 返用手工 cp 列表
+if grep -q 'cp js/app.js' .github/workflows/ci.yml; then
+  bad "N7 ci.yml deploy job 出現手工 cp 檔案列表（SSOT 應為 scripts/build-site.sh）"
+elif grep -q 'build-site.sh' .github/workflows/ci.yml; then
+  ok "N7 deploy 清單走 scripts/build-site.sh"
+else
+  bad "N7 ci.yml 冇引用 scripts/build-site.sh"
+fi
+[ -x scripts/build-site.sh ] || [ -f scripts/build-site.sh ] || bad "N7 scripts/build-site.sh 不存在"
+
 # 心理衛生文案：危機熱線聲明唔可以被移除（governance/GOAL-RUBRIC.md §4）
 if grep -q '2382 0000' README.md; then ok "SAFETY README 保留 24 小時生命熱線聲明"; else bad "SAFETY README 冇咗危機熱線聲明（2382 0000）"; fi
 
