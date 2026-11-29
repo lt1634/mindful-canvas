@@ -29,8 +29,6 @@ export default [
       "dist/**",
       "_site/**",
       "*.min.js",
-      "sw.js",
-      "js/app.js",
       "REFERENCES/**",
       ".cursor/**",
       "Plan/**",

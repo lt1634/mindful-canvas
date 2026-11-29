@@ -74,6 +74,13 @@ for f in $(git ls-files js src css | grep -E '\.(js|css)$'); do
 done
 if [ -n "$sw_missing" ]; then bad "N10 呢啲檔冇入 sw PRECACHE：$sw_missing"; else ok "N10 js/src/css 全部喺 sw PRECACHE"; fi
 
+# T15/N11: lint 唔准再 ignore 主要原始碼 —— js/app.js 曾被 ignore（「0 問題」只覆蓋 43% LOC）
+if grep -nE '^\s*"(js|src|css)/|^\s*"sw\.js"' eslint.config.js; then
+  bad "N11 eslint.config.js ignore 咗主要原始碼（上列）"
+else
+  ok "N11 eslint 覆蓋 js/src/css/sw 全部原始碼"
+fi
+
 # 心理衛生文案：危機熱線聲明唔可以被移除（governance/GOAL-RUBRIC.md §4）
 if grep -q '2382 0000' README.md; then ok "SAFETY README 保留 24 小時生命熱線聲明"; else bad "SAFETY README 冇咗危機熱線聲明（2382 0000）"; fi
 
