@@ -19,7 +19,7 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
-      - run: bash governance/check.sh   # 架構規範防回歸（ADR-001 / T11）
+      - run: bash governance/check.sh # 架構規範防回歸（ADR-001 / T11）
 
   test:
     name: Unit Tests

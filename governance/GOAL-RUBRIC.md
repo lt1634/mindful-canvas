@@ -13,10 +13,11 @@
 - [x] 觸發：**② 實測 + ① grep**（唔係拍腦）—— ⚠ 第 1 輪實測更正咗兩條初判：
 
   - ❌ 初判「`grep -n 'Rubber-banding'` L1845/L4185 = 兩份實裝」→ **錯**：`function rubberband()` 只有一份（L4191 定義 + 4 個呼叫）；兩處係掛喺常數區同函數區嘅**兩個 section 標頭**。
-  - ❌ 初判「`===== INIT =====` L1641/L5966 = 兩個 bootstrap」→ **錯**：一個係工具列定義區（initColors/initSizes/toggleEraser/undo/breath），一個先係真 bootstrap（initI18n→initGallery→window.*）。
+  - ❌ 初判「`===== INIT =====` L1641/L5966 = 兩個 bootstrap」→ **錯**：一個係工具列定義區（initColors/initSizes/toggleEraser/undo/breath），一個先係真 bootstrap（initI18n→initGallery→window.\*）。
   - ✅ `grep packageManager package.json` = `yarn@1.22.22`，但 `ls yarn.lock` = 不存在、CI 用 `npm ci`（真偏離 N1）
   - ✅ `wc -l js/app.js` = 6,193 / 總 10,853 = 57.1%（真問題 N2）
   - ✅ `npx eslint .` = 0 問題；`npx vitest run` = 36/36（**baseline**）
+
 - [x] 支撐路徑：`governance/PROGRESS.md` BASELINE 表 ＋「第 1 輪更正」段
 
 ## 3. ACCEPTANCE（binary，每條寫得出驗法）
