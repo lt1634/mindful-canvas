@@ -6,7 +6,7 @@
 
 - [x] 一句話講得完：**令 `mindful-canvas` 嘅重複實裝同規範偏離降到零，並用 CI 防止回流。**
 - [x] **呢次唔做**：UI 重設計、新功能、`js/app.js` 全面模組化（T5 留第二階段）、部署平台遷移、文檔內容改寫。
-- [x] **唔郁 freeze 嘅 code**：工作樹 8 檔 in-flight 改動先處置（ADR-002 已批 → T0 已 checkpoint `67d45bb`），改動全部喺隔離 worktree `mc-governance-r1` 進行。
+- [x] **唔郁 freeze 嘅 code**：工作樹 8 檔 in-flight 改動先處置（ADR-002 已批 → T0 已 checkpoint `139fea7`），改動全部喺隔離 worktree `mc-governance-r1` 進行。
 
 ## 2. PROVENANCE
 
@@ -26,7 +26,7 @@
    ⚠ **原句作廢**：原寫「`grep -c 'Rubber-banding'` 2→1」不準 —— 實測 baseline 係 **3 行**（兩個標頭＋一個用語註釋）、改後 **2 行**；有意義量度係上面嘅 section 標頭計數。
 2. **單一 package manager** → `grep -c packageManager package.json` = **0**，且 `ls yarn.lock` 維持「不存在」，`npm run validate` 全綠
 3. **防回歸落地** → `bash governance/check.sh` 存在、**exit 0**；手動喺 `package.json` 加返 `packageManager` 欄位後，`bash governance/check.sh` **exit ≠ 0**（反向驗證）
-4. **唔准破壞現有行為** → `npx vitest run` **≥36**（實際 44/44，含新增合約測試）；`npx eslint .` 仍 **0**；`npx playwright test` 與 baseline 一致 —— ✅ **baseline 已取得（T13）：18 passed / 4 failed**，4 failed = 2 條 in-flight 功能測試 × 2 viewport，喺 `67d45bb`（治理前）已存在（3 連跑一致），記為 T14
+4. **唔准破壞現有行為** → `npx vitest run` **≥36**（實際 44/44，含新增合約測試）；`npx eslint .` 仍 **0**；`npx playwright test` 與 baseline 一致 —— ✅ **baseline 已取得（T13）：18 passed / 4 failed**，4 failed = 2 條 in-flight 功能測試 × 2 viewport，喺 `139fea7`（治理前）已存在（3 連跑一致），記為 T14
 5. **baseline 對照**：上表 8 項數字，改完只准向預期方向變（LOC ↓、重複計數 ↓、測試數 ≥36）
 
 - **失敗條件（乜嘢情況算搞砸）**：

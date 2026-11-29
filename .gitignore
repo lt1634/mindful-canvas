@@ -9,4 +9,6 @@ test-results/
 _site/
 .vercel
 *.bak-*
+# Google Docs 快捷方式（內含學校電郵 + doc_id，只留本地，唔入倉）——見 ADR-010
+*.gdoc
 *.bak
