@@ -13,7 +13,9 @@
 
 ---
 
-## ADR-002 · in-flight 改動處理 · **待 Tim 批**
+## ADR-002 · in-flight 改動處理 · **已批並執行**（2026-11-29，Tim 以 `/goal` 文本「ADR-002 已批方式」確認選 A）
+
+**執行結果**：8 檔 +1,600/−96 原樣 checkpoint → commit `67d45bb`（**只在本地，未 push**）；4 個 untracked 媒體檔維持未追蹤。可 `git revert 67d45bb` 一鍵回帶。
 
 **背景**：工作樹有 8 檔未提交改動（+1,600/−96，主力係 `js/app.js +941`）。唔係我改嘅，我唔會郁佢。
 **選項**：
@@ -26,7 +28,7 @@
 
 ---
 
-## ADR-003 · `packageManager` 欄位統一 · 待批
+## ADR-003 · `packageManager` 欄位統一 · **已批並執行**（commit `ba06989`）
 
 **決定建議**：以 **npm 為唯一**（CI 用 `npm ci`、倉庫只有 `package-lock.json`），刪 `packageManager: yarn@…` 欄位。
 **理由**：兩個 package manager 並存係典型 SSOT 違規；npm 已係實際依賴方。
@@ -40,3 +42,20 @@
 **理由**：6,193 行檔案有 272 個頂層宣告，冇測試覆蓋嘅話一次拆分會静默改行為。Deletion Test 要求先知道邊啲區塊真係被外部呼叫。
 **反對方案**：直接拆成 20 個檔案（形式統一但無測試保證 → 高風險）；維持現狀（57% LOC 單檔，任何人一行改動都會撞）。
 **驗法**：拆分後 `npx vitest run` 仍 36/36、`npx eslint .` 0 問題、`npx playwright test` 通過；`wc -l js/app.js` 顯著下降且每新增模組都有獨立測試檔。
+
+---
+
+## ADR-005 · worktree 內 node_modules 共享方式 · 已執行（偏離記錄）
+
+**決定**：worktree `/Users/newmac/Desktop/mc-governance-r1` **唔重裝** 206 個 npm 包，改為 `ln -s ../mindful-canvas/node_modules` 連結。
+**理由**：重新 `npm ci` 要網路同時間；符號連結屬唯讀共享，唔影響 worktree 內嘅源碼 commit（`.gitignore` 已列 `node_modules/`）。
+**反對方案**：完全唔用 worktree（違反 spec「隔離 worktree 執行」）；重裝（浪費，且可能裝出不同版本）。
+**驗法**：worktree 內 `npx eslint .` / `npx vitest run` 能正常執行；`git status` 入面冇 `node_modules`。
+
+---
+
+## ADR-006 · 標頭錯誤 vs 重複實現嘅處理原則 · 已定
+
+**決定**：掃描發現「同一特性的兩個標記」時，先分辨係**重複實現**定係**標頭錯誤**。前者合併並搬調用方；後者**只改名**，一行 code 都唔搬。
+**理由**：spec 明禁「為形式統一而合併語義唔同嘅概念」；第 1 輪嘅 D1/D2 實測都係後者 —— 硬合併會為達標而制造真重複。
+**驗法**：`grep -c 'function rubberband' js/app.js` 恆等 1；`grep -c '===== INIT =====' js/app.js` = 1；`vitest` 36/36。

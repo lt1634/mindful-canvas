@@ -6,24 +6,26 @@
 
 - [x] 一句話講得完：**令 `mindful-canvas` 嘅重複實裝同規範偏離降到零，並用 CI 防止回流。**
 - [x] **呢次唔做**：UI 重設計、新功能、`js/app.js` 全面模組化（T5 留第二階段）、部署平台遷移、文檔內容改寫。
-- [x] **唔郁 freeze 嘅 code**：工作樹 8 檔 in-flight 改動先處置（ADR-002），未批前唔喺現樹動手。
+- [x] **唔郁 freeze 嘅 code**：工作樹 8 檔 in-flight 改動先處置（ADR-002 已批 → T0 已 checkpoint `67d45bb`），改動全部喺隔離 worktree `mc-governance-r1` 進行。
 
 ## 2. PROVENANCE
 
-- [x] 觸發：**② 實測 + ① grep**（唔係拍腦）
-  - `grep -n 'Rubber-banding' js/app.js` → L1845 / L4185（兩份實裝）
-  - `grep -n '===== INIT =====' js/app.js` → L1641 / L5966
-  - `grep packageManager package.json` = `yarn@1.22.22`，但 `ls yarn.lock` = 不存在、CI 用 `npm ci`
-  - `wc -l js/app.js` = 6,193 / 總 10,853 = 57.1%
-  - `npx eslint .` = 0 問題；`npx vitest run` = 36/36（**baseline**）
-- [x] 支撐路徑：見 `governance/PROGRESS.md` BASELINE 表
+- [x] 觸發：**② 實測 + ① grep**（唔係拍腦）—— ⚠ 第 1 輪實測更正咗兩條初判：
+
+  - ❌ 初判「`grep -n 'Rubber-banding'` L1845/L4185 = 兩份實裝」→ **錯**：`function rubberband()` 只有一份（L4191 定義 + 4 個呼叫）；兩處係掛喺常數區同函數區嘅**兩個 section 標頭**。
+  - ❌ 初判「`===== INIT =====` L1641/L5966 = 兩個 bootstrap」→ **錯**：一個係工具列定義區（initColors/initSizes/toggleEraser/undo/breath），一個先係真 bootstrap（initI18n→initGallery→window.*）。
+  - ✅ `grep packageManager package.json` = `yarn@1.22.22`，但 `ls yarn.lock` = 不存在、CI 用 `npm ci`（真偏離 N1）
+  - ✅ `wc -l js/app.js` = 6,193 / 總 10,853 = 57.1%（真問題 N2）
+  - ✅ `npx eslint .` = 0 問題；`npx vitest run` = 36/36（**baseline**）
+- [x] 支撐路徑：`governance/PROGRESS.md` BASELINE 表 ＋「第 1 輪更正」段
 
 ## 3. ACCEPTANCE（binary，每條寫得出驗法）
 
-1. **無未解釋嘅平行實現** → `grep -c 'Rubber-banding' js/app.js` 由 **2 → 1**，且 `grep -c '===== INIT =====' js/app.js` 由 **2 → 1**
+1. **無未解釋嘅平行實現** → `grep -cE '^// === APPLE DESIGN: Rubber-banding' js/app.js`（section 標頭）由 **2 → 1**，且 `grep -c '===== INIT =====' js/app.js` 由 **2 → 1**；實裝數目維持 **1**（`grep -c 'function rubberband' js/app.js` = 1）
+   ⚠ **原句作廢**：原寫「`grep -c 'Rubber-banding'` 2→1」不準 —— 實測 baseline 係 **3 行**（兩個標頭＋一個用語註釋）、改後 **2 行**；有意義量度係上面嘅 section 標頭計數。
 2. **單一 package manager** → `grep -c packageManager package.json` = **0**，且 `ls yarn.lock` 維持「不存在」，`npm run validate` 全綠
 3. **防回歸落地** → `bash governance/check.sh` 存在、**exit 0**；手動喺 `package.json` 加返 `packageManager` 欄位後，`bash governance/check.sh` **exit ≠ 0**（反向驗證）
-4. **唔准破壞現有行為** → `npx vitest run` 仍 **36/36**；`npx eslint .` 仍 **0**；`npx playwright test` 通過數與 baseline 相同
+4. **唔准破壞現有行為** → `npx vitest run` 仍 **36/36**；`npx eslint .` 仍 **0**；`npx playwright test` 通過數與 baseline 相同（⚠ **e2e 尚無 baseline** → T13 補，第 1 輪唔以此判死）
 5. **baseline 對照**：上表 8 項數字，改完只准向預期方向變（LOC ↓、重複計數 ↓、測試數 ≥36）
 
 - **失敗條件（乜嘢情況算搞砸）**：
