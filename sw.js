@@ -18,6 +18,7 @@ const PRECACHE = [
   "./css/style.css",
   "./src/logic.js",
   "./src/feedback-contract.js",
+  "./src/zen-picker.js",
   "./js/app.js",
   "./js/gallery.js",
   "./js/feedback.js",
