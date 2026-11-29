@@ -1802,7 +1802,8 @@ function drawBreathOverlay(targetCtx, w, h) {
 function syncBreathAudio() {
   const player = zenAudio || freeAudio;
   if (!player || !player._masterGain || player._baseGain == null || player.fadeScheduled) return;
-  const vol = player._baseGain * (1 + 0.08 * (breathSmoothed - 0.5));
+  // 靜音時目標一律 0 —— 唔係嘅話每一個 frame 都會將 applySoundMuted 嘅 ramp 推翻（實測：撳靜音後 gain 0→0.377）
+  const vol = soundMuted ? 0 : player._baseGain * (1 + 0.08 * (breathSmoothed - 0.5));
   try {
     player._masterGain.gain.setTargetAtTime(vol, player.ctx.currentTime, 0.15);
   } catch (e) {
@@ -3783,7 +3784,7 @@ function songAmbiencePlayTrack(player) {
   player.el.load();
   const playPromise = player.el.play();
   if (playPromise) playPromise.catch(() => {});
-  songAmbienceFadeTo(player, player._baseGain, SONG_FADE_IN_SEC);
+  songAmbienceFadeTo(player, soundMuted ? 0 : player._baseGain, SONG_FADE_IN_SEC);
   updateAmbienceTrackLabel(url);
 }
 
