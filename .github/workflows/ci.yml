@@ -19,6 +19,7 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
+      - run: bash scripts/build-site.sh # 部署構建冒煙測試（清單 SSOT；CI 唔部署，見 DEPLOY.md）
       - run: bash governance/check.sh # 架構規範防回歸（ADR-001 / T11）
 
   test:
@@ -52,26 +53,3 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
-
-  deploy:
-    name: Deploy to GitHub Pages
-    needs: [lint, test, e2e]
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Prepare static site
-        # 檔案清單嘅 SSOT 喺 scripts/build-site.sh（目錄結構驅動），唔再手寫 cp 列表
-        run: bash scripts/build-site.sh
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4

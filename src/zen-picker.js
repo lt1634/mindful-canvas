@@ -4,12 +4,12 @@
  * 唔屬於呢度嘅：ZEN_TEMPLATES（步驟＋繪圖，依賴一堆 drawZen* helper）→ slice 2。
  */
 export const ZEN_PICKER_ITEMS = [
+  { id: "lotus", desc: "經典禪意 · 5 步" },
   { id: "enso", desc: "一日一筆 · 留缺口 · 最多三圈" },
   { id: "lotus_layers", desc: "三層花瓣 · 可只描外輪廓" },
-  { id: "circle", desc: "最簡單 · 4 步 · 適合第一次" },
-  { id: "lotus", desc: "經典禪意 · 5 步 · 視覺最豐富" },
   { id: "lotus_mantha", desc: "觀音慈悲 · 4 步 · 雙層八瓣蓮" },
   { id: "spiral", desc: "跟呼吸繞圈 · 5 步 · 流動感" },
+  { id: "circle", desc: "最簡單 · 4 步" },
   { id: "mandala", desc: "神聖壇城 · 5 步 · 專業底稿" },
   { id: "flower_of_life", desc: "神聖幾何 · 全螢幕 · 對稱之美" },
   { id: "endless_knot", desc: "因緣交織 · 6 步 · 立體編織" },

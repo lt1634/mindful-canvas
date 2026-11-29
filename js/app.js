@@ -1538,6 +1538,7 @@ function restoreCardUI(mode) {
     actions.innerHTML = `
       <button class="btn-primary" onclick="saveCard()">${t("card.save")}</button>
       <button class="btn-secondary" onclick="shareCard()">${t("card.share")}</button>
+      ${appMode === "zen" ? `<button class="btn-secondary card-try-another" id="cardTryAnother" onclick="tryAnotherTotem()">${t("card.tryAnother")}</button>` : ""}
       <button class="btn-secondary" onclick="finishFromCard()">${t("card.home")}</button>
       <button class="btn-text card-terms" onclick="showFeedback()">${t("card.feedback")}</button>
       <button class="btn-text card-terms" onclick="showTerms()">${t("card.terms")}</button>
@@ -3022,6 +3023,11 @@ function buildZenPickerCards() {
   const container = document.getElementById("zenTemplateCards");
   if (!container) return;
   container.innerHTML = "";
+  const drawnIds = new Set(
+    getSessions()
+      .map((s) => s?.templateId)
+      .filter(Boolean)
+  );
   ZEN_PICKER_ITEMS.forEach((item) => {
     const tpl = ZEN_TEMPLATES[item.id];
     if (!tpl) return;
@@ -3029,6 +3035,8 @@ function buildZenPickerCards() {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "zen-tpl-card";
+    const isRecommended = item.id === "lotus";
+    if (isRecommended) card.classList.add("zen-tpl-card--recommended");
     card.setAttribute("aria-label", t("zenPicker.choose", { name: displayName }));
     card.onclick = () => startZenMode(item.id);
     const preview = document.createElement("div");
@@ -3039,7 +3047,20 @@ function buildZenPickerCards() {
     name.className = "zen-tpl-name";
     name.textContent = displayName;
     const meta = ZEN_TEMPLATE_META[item.id];
-    const parts = [preview, name];
+    const parts = [];
+    if (isRecommended) {
+      const badge = document.createElement("span");
+      badge.className = "zen-tpl-badge";
+      badge.textContent = t("zenPicker.recommended");
+      parts.push(badge);
+    }
+    if (drawnIds.has(item.id)) {
+      const drawn = document.createElement("span");
+      drawn.className = "zen-tpl-badge zen-tpl-badge--drawn";
+      drawn.textContent = t("zenPicker.drawn");
+      parts.push(drawn);
+    }
+    parts.push(preview, name);
     if (getLang() === "zh" && meta?.englishTitle) {
       const en = document.createElement("div");
       en.className = "zen-tpl-en";
@@ -4811,6 +4832,8 @@ function showScreen(id) {
 
 function showCardScreen() {
   showScreen("cardScreen");
+  const tryAnother = document.getElementById("cardTryAnother");
+  if (tryAnother) tryAnother.style.display = appMode === "zen" ? "" : "none";
   const screen = document.getElementById("cardScreen");
   screen.classList.remove("card-enter");
   void screen.offsetWidth;
@@ -4897,6 +4920,7 @@ function resetCanvasState() {
 function startFreeMode() {
   appMode = "free";
   currentScene = "free";
+  if (typeof gtag === "function") gtag("event", "template_selected", { template_id: "free" });
   resetCanvasState();
   resetFreeGuidesState();
   setDefaultFreeBrushSize();
@@ -4917,6 +4941,7 @@ function startFreeMode() {
 function startSumiMode() {
   appMode = "sumi";
   currentScene = "sumi";
+  if (typeof gtag === "function") gtag("event", "template_selected", { template_id: "sumi" });
   resetCanvasState();
   resetSumiRippleGuideState(true);
   setCanvasModeUI("sumi");
@@ -4936,6 +4961,7 @@ function startSumiMode() {
 
 function startZenMode(templateId) {
   if (!templateId || !ZEN_TEMPLATES[templateId]) templateId = "lotus";
+  if (typeof gtag === "function") gtag("event", "template_selected", { template_id: templateId });
   zenTemplateId = templateId;
   zenStepIndex = 0;
   showZenTikseGrid = false;
@@ -4980,6 +5006,8 @@ function finishZenSession() {
   stopZenAmbience();
   strokeCount = Math.max(zenTouchStrokes.length, 1);
   document.getElementById("zenHint").textContent = t("zenPicker.hintDone");
+  if (typeof gtag === "function")
+    gtag("event", "canvas_completed", { template_id: zenTemplateId, mode: "zen" });
   setTimeout(() => generateCard(true), 200);
 }
 
@@ -5027,6 +5055,14 @@ function generateCard(force) {
     return;
   }
 
+  // User pressed completeBtn (not finishZenSession force path) — avoid double-fire with zen auto-complete
+  if (!force && typeof gtag === "function") {
+    gtag("event", "canvas_completed", {
+      template_id: appMode === "zen" ? zenTemplateId : appMode || null,
+      mode: appMode,
+    });
+  }
+
   // If zen mode and not yet finished, finalize it first
   if (appMode === "zen" && !zenFinished) {
     zenFinished = true;
@@ -5070,6 +5106,7 @@ function generateCard(force) {
             ? sumiDominantColor()
             : getDominantColor(),
       source: interpretation.source || "template",
+      ...(appMode === "zen" ? { templateId: zenTemplateId } : {}),
     };
 
     document.getElementById("cardAffirmation").textContent = interpretation.affirmation;
@@ -5747,6 +5784,11 @@ function finishFromCard() {
   goHome();
 }
 
+function tryAnotherTotem() {
+  finishFromCard();
+  openZenPicker();
+}
+
 // ===== FEEDBACK FUNCTIONS =====
 
 /**
@@ -5963,6 +6005,7 @@ window.shareCard = shareCard;
 window.toggleSound = toggleSound;
 window.clearPaper = clearPaper;
 window.finishFromCard = finishFromCard;
+window.tryAnotherTotem = tryAnotherTotem;
 window.closeTerms = closeTerms;
 window.openGallery = openGallery;
 window.closeGallery = closeGallery;

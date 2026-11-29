@@ -44,20 +44,57 @@ test.describe("Mindful Canvas", () => {
     await expect(page.locator("#canvasTitle")).toHaveText("自由畫布");
   });
 
-  test("opens zen template picker and starts guided zen mode", async ({ page }) => {
+  test("zen card opens picker; lotus is first and selectable", async ({ page }) => {
+    await expect(page.locator(".showcase-card.showcase-zen .showcase-cta")).toHaveText(
+      "揀圖騰開始 →"
+    );
     await page.locator(".showcase-card.showcase-zen").click();
     await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
     await expect(page.getByRole("heading", { name: "選一個圖案跟住畫" })).toBeVisible();
-    // T14（2026-11-29）：模板由 12 個加到 14 個（ZEN_PICKER_ITEMS，js/app.js）
+    // T14（2026-11-29）：模板由 12 個加到 14 個（ZEN_PICKER_ITEMS，src/zen-picker.js）
     // —— 加減模板要同步改呢兩個數（14 = ZEN_PICKER_ITEMS 項目數）
+    await expect(page.locator(".zen-picker-tip")).toContainText("第一次？先試「靜心蓮」");
     await expect(page.locator(".zen-tpl-card")).toHaveCount(14);
     await expect(page.locator(".zen-tpl-preview canvas")).toHaveCount(14);
+    await expect(page.locator(".zen-tpl-card").first()).toHaveClass(/zen-tpl-card--recommended/);
+    await expect(page.locator(".zen-tpl-badge").first()).toHaveText("適合第一次");
+    await expect(page.locator(".zen-tpl-name").first()).toHaveText("靜心蓮");
+    await expect(page.locator(".showcase-more-zen")).toHaveCount(0);
     await page.locator(".zen-tpl-card").first().click();
+    await expect(page.locator("#canvasScreen")).toHaveClass(/active/);
+    await expect(page.locator("#zenOverlay")).toBeVisible();
+    await expect(page.locator("#canvasTitle")).toHaveText("禪繞唐卡");
+    await expect(page.locator("#zenHint")).toHaveText("跟住淺色線條，留下你的色彩痕跡");
+    await expect(page.locator("#eraserBtn")).toBeVisible();
+    await expect(page.locator("#undoBtn")).toBeVisible();
+  });
+
+  test("zen picker can start a non-lotus template", async ({ page }) => {
+    await page.locator(".showcase-card.showcase-zen").click();
+    await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
+    await page.locator(".zen-tpl-card").nth(1).click();
     await expect(page.locator("#canvasScreen")).toHaveClass(/active/);
     await expect(page.locator("#zenOverlay")).toBeVisible();
     await expect(page.locator("#zenHint")).toHaveText("跟住淺色線條，留下你的色彩痕跡");
     await expect(page.locator("#eraserBtn")).toBeVisible();
     await expect(page.locator("#undoBtn")).toBeVisible();
+  });
+
+  test("zen completion card offers trying another totem", async ({ page }) => {
+    await page.locator(".showcase-card.showcase-zen").click();
+    await page.locator(".zen-tpl-card").first().click();
+    await expect(page.locator("#canvasScreen")).toHaveClass(/active/);
+    await page.locator("#completeBtn").click();
+    await expect(page.locator("#cardScreen")).toHaveClass(/active/, { timeout: 15000 });
+    const tryAnother = page.locator("#cardTryAnother");
+    await expect(tryAnother).toBeVisible();
+    await expect(tryAnother).toHaveText("再試另一個圖騰 →");
+    await tryAnother.click();
+    await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
+    const lotusCard = page.locator(".zen-tpl-card").first();
+    await expect(lotusCard.locator(".zen-tpl-badge--drawn")).toHaveText("✓ 畫過");
+    await expect(lotusCard.locator(".zen-tpl-name")).toHaveText("靜心蓮");
+    await expect(page.locator(".zen-tpl-badge--drawn")).toHaveCount(1);
   });
 
   test("starts sumi marbling mode and can drop ink", async ({ page }) => {
@@ -128,9 +165,33 @@ test.describe("Mindful Canvas", () => {
     await expect(page.locator("#completeBtn")).toHaveText("Done →");
   });
 
-  test("saves welcome feedback locally without calling an unconfigured remote endpoint", async ({
+  test("saves welcome feedback locally and posts to configured remote endpoint", async ({
     page,
   }) => {
+    const feedbackRequests = [];
+    await page.route("**/api/feedback**", async (route) => {
+      feedbackRequests.push(route.request().url());
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true }),
+      });
+    });
+
+    await page.locator("#welcomeFeedback summary").click(); // 本地版 feedback 係摺疊（details），要先展開
+    await page.locator("#welcomeFeedbackComment").fill("測試回饋");
+    await page.locator("#welcomeFeedbackSubmit").click();
+
+    await expect(page.locator(".welcome-feedback-done")).toBeVisible();
+    await expect.poll(() => feedbackRequests.length).toBe(1);
+    expect(feedbackRequests[0]).toContain("/api/feedback");
+  });
+
+  test("saves welcome feedback locally without remote when API meta removed", async ({ page }) => {
+    await page.evaluate(() => {
+      document.querySelector('meta[name="mindful-canvas-feedback-api"]')?.remove();
+    });
+
     const feedbackRequests = [];
     page.on("request", (request) => {
       if (request.url().includes("/api/feedback")) feedbackRequests.push(request.url());

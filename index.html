@@ -70,7 +70,7 @@
     <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="stylesheet" href="css/style.css?v=zen-v53" />
-    <!-- Google Analytics 4 — 匿名使用統計（canvas_open / card_save / card_share） -->
+    <!-- Google Analytics 4 — 匿名使用統計（canvas_open / template_selected / canvas_completed / card_save / card_share / feedback_submit） -->
     <!-- Optional: configure a trusted HTTPS endpoint to receive welcome feedback notifications.
          Leave absent to keep feedback stored on-device only. -->
     <meta
@@ -161,7 +161,7 @@
               <p class="showcase-desc" data-i18n="showcase.zen.desc">
                 跟隨提示，一筆一筆完成靜心圖騰
               </p>
-              <span class="showcase-cta" data-i18n="showcase.zen.cta">開始創作 →</span>
+              <span class="showcase-cta" data-i18n="showcase.zen.cta">揀圖騰開始 →</span>
             </div>
           </button>
           <button
@@ -346,6 +346,9 @@
         <h2 class="zen-picker-title" data-i18n="zenPicker.title">選一個圖案跟住畫</h2>
         <p class="zen-picker-sub" data-i18n="zenPicker.sub">
           每個圖案都有預覽；撳圖案跟住淺色線條自由畫
+        </p>
+        <p class="zen-picker-tip" data-i18n="zenPicker.tip">
+          第一次？先試「靜心蓮」——其他圖騰之後再探索
         </p>
         <div class="zen-template-cards" id="zenTemplateCards"></div>
       </div>
@@ -816,6 +819,15 @@
         <div class="card-actions" id="cardActions">
           <button class="btn-primary" onclick="saveCard()" data-i18n="card.save">儲存卡片</button>
           <button class="btn-secondary" onclick="shareCard()" data-i18n="card.share">分享</button>
+          <button
+            class="btn-secondary card-try-another"
+            id="cardTryAnother"
+            onclick="tryAnotherTotem()"
+            data-i18n="card.tryAnother"
+            style="display: none"
+          >
+            再試另一個圖騰 →
+          </button>
           <button class="btn-secondary" onclick="finishFromCard()" data-i18n="card.home">
             返回首頁
           </button>
