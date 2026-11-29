@@ -59,3 +59,12 @@
 **決定**：掃描發現「同一特性的兩個標記」時，先分辨係**重複實現**定係**標頭錯誤**。前者合併並搬調用方；後者**只改名**，一行 code 都唔搬。
 **理由**：spec 明禁「為形式統一而合併語義唔同嘅概念」；第 1 輪嘅 D1/D2 實測都係後者 —— 硬合併會為達標而制造真重複。
 **驗法**：`grep -c 'function rubberband' js/app.js` 恆等 1；`grep -c '===== INIT =====' js/app.js` = 1；`vitest` 36/36。
+
+---
+
+## ADR-007 · Feedback 語義收口（T4）· 已執行（commit `cc0ae6b`）
+
+**決定**：新建 `src/feedback-contract.js` 作 feedback 語義唯一權威：mode 枚舉、4 個固定中文標籤、`X-Feedback-Token`、兩個 meta 名、payload 鍵、兩個留言 cap、兩個 helper。`js/app.js`（module）、`js/feedback.js`（storage）、`api/feedback.js`（Vercel）三邊改為 import。
+**理由**：原狀態係同一張標籤表抄咗兩份（`MODE_LABELS` / `modeLabel`，字串逐個相同）、枚舉寫第三份、header/meta 名 client server 各寫一次 —— 改一個 mode 名要同時改兩個檔案，漏一邊就 Telegram 顯示原值。
+**反對方案**：合併埋 `src/i18n/*` 同 `src/logic.js` 嘅模式文案（❌ 語義唔同：介面文案可切換語言、有 emoji 長句，呢度係回饋記錄用固定中文名 —— 按 ADR-006 唔合併）；全部搬入 `js/`（❌ server function import 唔到 browser 目錄以外，反而製造跨層依賴）。
+**驗法**：`vitest` 44/44（新 8 條寫死期望值）；`check.sh` D8 —— `js/app.js` / `api/feedback.js` 出現標籤字面值即 `exit 1`（反向驗證已做）；`sw.js` PRECACHE 已補該檔（冇咗 offline 會 import 失敗）。

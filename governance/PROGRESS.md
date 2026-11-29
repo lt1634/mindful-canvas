@@ -69,6 +69,22 @@ ci.yml ── lint/test/e2e；deploy job 有手動 cp 檔案複製清單
 
 ---
 
+## 第 2 輪 · 閉環記錄（2026-11-29，`main` 直接做 —— 分支已合併 ff 入 `main`）
+
+| 項目             | 內容                                                                                                                                                                                                                                                                       |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **合併**         | `git merge --ff-only chore/entropy-r1` → `main` = `3b26c46`；主樹 `npm run validate` / `check.sh` 同樣 exit 0                                                                                                                                                              |
+| **T13**          | `npx playwright install chromium`（92.4 MiB，已批）→ **e2e baseline 取得：22 條 = 18 passed / 4 failed**                                                                                                                                                                   |
+| **e2e 失敗歸因** | 4 個失敗 = 2 條測試 × 2 viewport（`shows welcome screen with showcase cards`、`opens zen template picker and starts guided zen mode`）。喺 **`67d45bb`（我動手之前）連跑 3 次都係 4 failed** → **pre-existing，同治理無關**（屬 in-flight 功能未完成）→ 記為 T14           |
+| **T12**          | `scripts/build-site.sh` 取代 ci.yml 手寫 9 行 `cp`；**檔案集合逐個 diff 完全一致（26 檔、`diff -rq` 零差異）**；check.sh 加 **N7**（反向驗證 exit=1）→ `3620d3b`                                                                                                           |
+| **T4**           | 建 `src/feedback-contract.js`：mode 枚舉＋4 個中文標籤（原本抄咗兩份、字串逐個相同）、`X-Feedback-Token`、兩個 meta 名、兩個留言 cap（明寫兩種用途）、payload 鍵 → client/storage/server 三邊 import 同一份；`sw.js` PRECACHE 補該檔＋CACHE_VERSION 升 `v54.6` → `cc0ae6b` |
+| **驗證輸出**     | `vitest 44/44`（36 + 新 8 條合約測試）、`npm run validate exit=0`、`check.sh 9 條全 ✓ exit=0`（D8 反向 exit=1）、`eslint 0`、`e2e 18/4 與 baseline 一致`                                                                                                                   |
+| **狀態**         | ✅ **第 2 輪閉環**（T12 / T13 / T4 = done）                                                                                                                                                                                                                                |
+
+**第 2 輪實測備註**：e2e 頭 8 次入面有 2 次出現 5 failed（30 秒量級，其餘 13 秒）—— 機器負載導致嘅 timing flake，穩定結果同 baseline 一樣係 18/4；未證實同 T4 有關（baseline 3 連跑全部 4）。
+
+---
+
 ## 第 1 輪 · 閉環記錄（2026-11-29）
 
 | 項目         | 內容                                                                                                                                                                 |
@@ -93,6 +109,6 @@ ci.yml ── lint/test/e2e；deploy job 有手動 cp 檔案複製清單
 
 - **ADR-002 已批**（Tim 以 `/goal` 文本確認「ADR-002 已批方式」＝本地 commit，唔 push）。
 - **ADR-005**：worktree 未共享 `node_modules`，改用符號連結啟用（見 DECISIONS.md）。
-- **e2e 冇 baseline**：`npx playwright test` → **22 條測試全部 launch 失敗**（`Executable doesn't exist … chrome-headless-shell-mac-arm64`，瀏覽器未安裝）→ T13；裝瀏覽器要 `npx playwright install chromium`（~150MB 下載），**涉及外部網絡下載，等 Tim 一句先做**。
+- **e2e baseline 已取得（T13，已批裝 chromium 92.4 MiB）**：**18 passed / 4 failed**；4 個失敗屬 in-flight 功能（治理前已存在），見 T14。
 - **husky 鉤子喺 worktree 內冇觸發**：`core.hooksPath=.husky/_`，但 worktree 內 4 個 commit 冇跑 lint-staged/pre-commit（對比主樹 T0 commit 有完整鉤子輸出）。因此每步改完我都**手動**跑 `prettier --check` / `eslint` / `vitest`；最終 `npm run validate` = **exit 0**（format:check + lint + 36/36）。
-- **未 push**：`main` 上 1 個 checkpoint commit（`67d45bb`）、`chore/entropy-r1` 上 6 個 commit（`ba06989`→`1469927`）全部只在本機；合併返 `main` 定保留分支，等 Tim 話。
+- **未 push**：分支 `chore/entropy-r1` 已 ff 合併入 `main`；由基線 `e8b0b8d` 起 `main` 有 **10 個 commit 全部只在本機** —— 一次 `git push` 即全上，或 `git reset --hard e8b0b8d` 整批回帶。

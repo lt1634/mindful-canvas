@@ -26,7 +26,7 @@
    ⚠ **原句作廢**：原寫「`grep -c 'Rubber-banding'` 2→1」不準 —— 實測 baseline 係 **3 行**（兩個標頭＋一個用語註釋）、改後 **2 行**；有意義量度係上面嘅 section 標頭計數。
 2. **單一 package manager** → `grep -c packageManager package.json` = **0**，且 `ls yarn.lock` 維持「不存在」，`npm run validate` 全綠
 3. **防回歸落地** → `bash governance/check.sh` 存在、**exit 0**；手動喺 `package.json` 加返 `packageManager` 欄位後，`bash governance/check.sh` **exit ≠ 0**（反向驗證）
-4. **唔准破壞現有行為** → `npx vitest run` 仍 **36/36**；`npx eslint .` 仍 **0**；`npx playwright test` 通過數與 baseline 相同（⚠ **e2e 尚無 baseline** → T13 補，第 1 輪唔以此判死）
+4. **唔准破壞現有行為** → `npx vitest run` **≥36**（實際 44/44，含新增合約測試）；`npx eslint .` 仍 **0**；`npx playwright test` 與 baseline 一致 —— ✅ **baseline 已取得（T13）：18 passed / 4 failed**，4 failed = 2 條 in-flight 功能測試 × 2 viewport，喺 `67d45bb`（治理前）已存在（3 連跑一致），記為 T14
 5. **baseline 對照**：上表 8 項數字，改完只准向預期方向變（LOC ↓、重複計數 ↓、測試數 ≥36）
 
 - **失敗條件（乜嘢情況算搞砸）**：
