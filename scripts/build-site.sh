@@ -57,9 +57,11 @@ precache_list=$(cd "$SITE" && find . -type f \
   ! -name 'LOGO_SPEC.md' \
   | sort | sed 's|^|  "|; s|$|",|')
 precache_list="  \"./\","$'\n'"$precache_list"
-printf '%s\n' "$precache_list" > "$TMPDIR/mc_precache_list"
+# TMPDIR 係 macOS 先有（GitHub Actions Linux runner 冇），冇就用 /tmp
+PRECACHE_TMP="${TMPDIR:-/tmp}/mc_precache_list"
+printf '%s\n' "$precache_list" > "$PRECACHE_TMP"
 
-python3 - "$SITE/sw.js" "$TMPDIR/mc_precache_list" <<'PY'
+python3 - "$SITE/sw.js" "$PRECACHE_TMP" <<'PY' 
 import sys, re, pathlib
 path = pathlib.Path(sys.argv[1])
 s = path.read_text(encoding="utf-8")
