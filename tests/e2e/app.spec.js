@@ -26,7 +26,9 @@ test.describe("Mindful Canvas", () => {
     await expect(page.locator("#welcome")).toBeVisible();
     await expect(page.getByRole("heading", { name: "覺知畫布" })).toBeVisible();
     await expect(page.getByText("畫一筆，讓心安靜下來")).toBeVisible();
-    await expect(page.getByText("探索三種不同的創作體驗")).toBeVisible();
+    // T14（2026-11-29）：welcome.sub 文案由「探索三種不同的創作體驗」改為現行文案，
+    // 來源喺 src/i18n/zh.js `welcome.sub` —— 改文案要同步改呢行。
+    await expect(page.getByText("三種體驗：禪繞唐卡 · 墨流畫布 · 自由畫布")).toBeVisible();
     await expect(page.locator(".showcase-card")).toHaveCount(3);
     await expect(page.locator("#galleryOpenBtn")).toBeVisible();
     await expect(page.locator("#galleryOpenBtn")).toContainText("查看全部");
@@ -46,8 +48,10 @@ test.describe("Mindful Canvas", () => {
     await page.locator(".showcase-card.showcase-zen").click();
     await expect(page.locator("#zenPickerScreen")).toHaveClass(/active/);
     await expect(page.getByRole("heading", { name: "選一個圖案跟住畫" })).toBeVisible();
-    await expect(page.locator(".zen-tpl-card")).toHaveCount(12);
-    await expect(page.locator(".zen-tpl-preview canvas")).toHaveCount(12);
+    // T14（2026-11-29）：模板由 12 個加到 14 個（ZEN_PICKER_ITEMS，js/app.js）
+    // —— 加減模板要同步改呢兩個數（14 = ZEN_PICKER_ITEMS 項目數）
+    await expect(page.locator(".zen-tpl-card")).toHaveCount(14);
+    await expect(page.locator(".zen-tpl-preview canvas")).toHaveCount(14);
     await page.locator(".zen-tpl-card").first().click();
     await expect(page.locator("#canvasScreen")).toHaveClass(/active/);
     await expect(page.locator("#zenOverlay")).toBeVisible();
