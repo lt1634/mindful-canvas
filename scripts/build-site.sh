@@ -45,3 +45,32 @@ shopt -u nullglob
 # 報告：出幾多檔案，方便 CI log 對數
 count=$(find "$SITE" -type f | wc -l | tr -d ' ')
 echo "build-site: _site 已建立，$count 個檔案"
+
+# ---- T7：PRECACHE 由 _site 實際內容生成（唔再人手維護清單）----
+# 排除：音樂（走 stale-while-revalidate）、大圖／規格書（用時先下載）、dotfile
+precache_list=$(cd "$SITE" && find . -type f \
+  ! -name '.*' \
+  ! -path './Songs/*' \
+  ! -name 'sw.js' \
+  ! -name 'og-share.png' \
+  ! -name 'logo-mark-grid.svg' \
+  ! -name 'LOGO_SPEC.md' \
+  | sort | sed 's|^|  "|; s|$|",|')
+precache_list="  \"./\","$'\n'"$precache_list"
+printf '%s\n' "$precache_list" > "$TMPDIR/mc_precache_list"
+
+python3 - "$SITE/sw.js" "$TMPDIR/mc_precache_list" <<'PY'
+import sys, re, pathlib
+path = pathlib.Path(sys.argv[1])
+s = path.read_text(encoding="utf-8")
+new = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+s2, n = re.subn(r"const PRECACHE = \[.*?\];", "const PRECACHE = [\n" + new.rstrip("\n") + "\n];", s, count=1, flags=re.S)
+if n != 1:
+    sys.exit("build-site: 喺 sw.js 搵唔到 PRECACHE 陣列")
+path.write_text(s2, encoding="utf-8")
+ents = re.findall(r'"([^"]+)"', re.search(r"const PRECACHE = \[(.*?)\];", s2, re.S).group(1))
+missing = [e for e in ents if e != "./" and not (path.parent / e[2:]).exists()]
+if missing:
+    sys.exit(f"build-site: PRECACHE 有不存在嘅項 {missing}")
+print(f"build-site: sw.js PRECACHE 已生成（{len(ents)} 項，全部存在）")
+PY

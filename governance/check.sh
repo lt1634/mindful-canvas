@@ -58,6 +58,22 @@ else
   ok "D8 mode 標籤單一來源（src/feedback-contract.js）"
 fi
 
+# T7/N9: sw PRECACHE 入面嘅檔案唔可以過時（每個項都要真係存在）
+sw_block=$(awk '/^const PRECACHE = \[/{f=1} f{print} f && /^\];/{exit}' sw.js)
+sw_stale=""
+for p in $(printf '%s\n' "$sw_block" | grep -oE '"[^"]+"' | tr -d '"'); do
+  [ "$p" = "./" ] && continue
+  [ -e "${p#./}" ] || sw_stale="$sw_stale $p"
+done
+if [ -n "$sw_stale" ]; then bad "N9 sw PRECACHE 有過時項（檔案唔存在）：$sw_stale"; else ok "N9 sw PRECACHE 項全部存在"; fi
+
+# T7/N10: js/src/css 每個檔都要喺 PRECACHE —— 新增模組漏補＝offline import 失敗（T4 就靠人手補過）
+sw_missing=""
+for f in $(git ls-files js src css | grep -E '\.(js|css)$'); do
+  printf '%s\n' "$sw_block" | grep -q "\"./$f\"" || sw_missing="$sw_missing $f"
+done
+if [ -n "$sw_missing" ]; then bad "N10 呢啲檔冇入 sw PRECACHE：$sw_missing"; else ok "N10 js/src/css 全部喺 sw PRECACHE"; fi
+
 # 心理衛生文案：危機熱線聲明唔可以被移除（governance/GOAL-RUBRIC.md §4）
 if grep -q '2382 0000' README.md; then ok "SAFETY README 保留 24 小時生命熱線聲明"; else bad "SAFETY README 冇咗危機熱線聲明（2382 0000）"; fi
 
