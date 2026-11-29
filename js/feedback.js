@@ -4,6 +4,8 @@
  * @module feedback
  */
 
+import { FEEDBACK_COMMENT_STORE_MAX, isFeedbackMode } from "../src/feedback-contract.js";
+
 const DB_NAME = "mindful_canvas_feedback";
 const DB_VERSION = 1;
 const STORE = "feedback";
@@ -41,11 +43,7 @@ function openFeedbackDB() {
  * @returns {boolean}
  */
 export function isValidFeedbackEntry(entry) {
-  return Boolean(
-    entry &&
-    typeof entry.mode === "string" &&
-    ["free", "zen", "sumi", "welcome"].includes(entry.mode)
-  );
+  return Boolean(entry && typeof entry.mode === "string" && isFeedbackMode(entry.mode));
 }
 
 /**
@@ -65,7 +63,7 @@ export async function addFeedbackEntry(feedback) {
     mode: feedback.mode || "free",
     templateId: feedback.templateId || null,
     rating: feedback.rating || null,
-    comment: String(feedback.comment || "").slice(0, 200),
+    comment: String(feedback.comment || "").slice(0, FEEDBACK_COMMENT_STORE_MAX),
     duration: Math.max(0, Math.round(feedback.duration || 0)),
     language: feedback.language || "zh",
   };

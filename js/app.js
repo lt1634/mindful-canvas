@@ -22,6 +22,12 @@ import {
   getFeedbackCount,
 } from "./feedback.js?v=zen-v51";
 import {
+  FEEDBACK_API_META,
+  FEEDBACK_MODE_LABELS,
+  FEEDBACK_TOKEN_HEADER,
+  FEEDBACK_TOKEN_META,
+} from "../src/feedback-contract.js";
+import {
   t,
   getLang,
   setLang,
@@ -6074,7 +6080,7 @@ window.deleteGalleryDetail = deleteGalleryDetail;
 
 function getWelcomeFeedbackApiUrl() {
   const configured = document
-    .querySelector('meta[name="mindful-canvas-feedback-api"]')
+    .querySelector(`meta[name="${FEEDBACK_API_META}"]`)
     ?.getAttribute("content")
     ?.trim();
   if (!configured) return null;
@@ -6114,11 +6120,11 @@ window.submitWelcomeFeedback = async function submitWelcomeFeedback() {
     const feedbackApiUrl = getWelcomeFeedbackApiUrl();
     if (feedbackApiUrl) {
       // 2026-10-08 加固：帶 token（server 端配置 FEEDBACK_SECRET 先會 check）。
-      // 唔好唔記得 index.html 嘅 mindful-canvas-feedback-token meta tag 要同步。
-      const tokenMeta = document.querySelector('meta[name="mindful-canvas-feedback-token"]');
+      // header／meta 名嘅 SSOT 喺 src/feedback-contract.js；index.html 個 meta 名要同佢一致。
+      const tokenMeta = document.querySelector(`meta[name="${FEEDBACK_TOKEN_META}"]`);
       const headers = { "Content-Type": "application/json" };
       if (tokenMeta && tokenMeta.content) {
-        headers["X-Feedback-Token"] = tokenMeta.content;
+        headers[FEEDBACK_TOKEN_HEADER] = tokenMeta.content;
       }
       fetch(feedbackApiUrl, {
         method: "POST",
@@ -6143,7 +6149,7 @@ window.submitWelcomeFeedback = async function submitWelcomeFeedback() {
 };
 
 // ===== FEEDBACK LIST =====
-const MODE_LABELS = { free: "自由畫布", zen: "禪繞唐卡", sumi: "墨流畫布", welcome: "意見回饋" };
+const MODE_LABELS = FEEDBACK_MODE_LABELS; // SSOT：src/feedback-contract.js
 
 window.openFeedbackList = async function openFeedbackList() {
   showScreen("feedbackListScreen");

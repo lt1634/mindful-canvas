@@ -49,6 +49,15 @@ else
 fi
 [ -x scripts/build-site.sh ] || [ -f scripts/build-site.sh ] || bad "N7 scripts/build-site.sh 不存在"
 
+# T4/ADR-007: mode 中文名只准喺 src/feedback-contract.js 一份（D8）
+if [ ! -f src/feedback-contract.js ]; then
+  bad "D8 src/feedback-contract.js 不存在（feedback 合約 SSOT 俾人刪咗）"
+elif grep -qE '自由畫布|禪繞唐卡|墨流畫布|意見回饋' js/app.js api/feedback.js; then
+  bad "D8 js/app.js 或 api/feedback.js 自己寫咗 mode 中文名（應該 import src/feedback-contract.js）"
+else
+  ok "D8 mode 標籤單一來源（src/feedback-contract.js）"
+fi
+
 # 心理衛生文案：危機熱線聲明唔可以被移除（governance/GOAL-RUBRIC.md §4）
 if grep -q '2382 0000' README.md; then ok "SAFETY README 保留 24 小時生命熱線聲明"; else bad "SAFETY README 冇咗危機熱線聲明（2382 0000）"; fi
 

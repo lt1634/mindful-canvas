@@ -4,7 +4,7 @@
  * @version 2.0.1
  */
 
-const CACHE_VERSION = "v2-zen-v54.5-free-guides-b";
+const CACHE_VERSION = "v2-zen-v54.6-feedback-ssot-a";
 const CACHE_NAME = `mindful-canvas-${CACHE_VERSION}`;
 const OFFLINE_CACHE = "mindful-canvas-offline";
 
@@ -17,6 +17,7 @@ const PRECACHE = [
   "./icon-512.png",
   "./css/style.css",
   "./src/logic.js",
+  "./src/feedback-contract.js",
   "./js/app.js",
   "./js/gallery.js",
   "./js/feedback.js",

@@ -9,6 +9,11 @@
 // Origin 檢查先係主力：server-to-server 腳本唔會帶 browser Origin。
 
 import crypto from "node:crypto";
+import {
+  FEEDBACK_COMMENT_TELEGRAM_MAX,
+  FEEDBACK_TOKEN_HEADER,
+  feedbackModeLabel,
+} from "../src/feedback-contract.js";
 
 const SITE_ORIGINS = (
   process.env.FEEDBACK_ALLOWED_ORIGINS ||
@@ -49,7 +54,7 @@ export default async function handler(req, res) {
   const originAllowed = SITE_ORIGINS.includes(origin);
   res.setHeader("Access-Control-Allow-Origin", originAllowed ? origin : SITE_ORIGINS[0]);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Feedback-Token");
+  res.setHeader("Access-Control-Allow-Headers", `Content-Type, ${FEEDBACK_TOKEN_HEADER}`);
 
   if (req.method === "OPTIONS") {
     return res.status(204).end();
@@ -78,7 +83,7 @@ export default async function handler(req, res) {
   // --- ③ Shared secret（配置咗先生效；未配置就淨靠 Origin，並提示） ---
   const secret = process.env.FEEDBACK_SECRET;
   if (secret) {
-    if (!safeEqual(req.headers["x-feedback-token"], secret)) {
+    if (!safeEqual(req.headers[FEEDBACK_TOKEN_HEADER.toLowerCase()], secret)) {
       console.error("Feedback blocked: bad token from", ip);
       return res.status(401).json({ status: "error", message: "unauthorized" });
     }
@@ -97,13 +102,6 @@ export default async function handler(req, res) {
 
     const { time, mode, comment, device } = body;
 
-    const modeLabel = {
-      welcome: "意見回饋",
-      free: "自由畫布",
-      zen: "禪繞唐卡",
-      sumi: "墨流畫布",
-    };
-
     // Escape HTML to prevent Telegram parse errors
     const esc = (s) =>
       String(s || "")
@@ -114,7 +112,7 @@ export default async function handler(req, res) {
     // 2026-10-08：Telegram 單則訊息上限 4096（UTF-16 units）。
     // Client 端已 cap 200，但 server 冇跟 —— 超長 POST 會令 sendMessage
     // 失敗回 502，用戶條回饋就咁冇咗。Server 端補一刀。
-    const safeComment = String(comment || "(無)").slice(0, 3000);
+    const safeComment = String(comment || "(無)").slice(0, FEEDBACK_COMMENT_TELEGRAM_MAX);
 
     // time 校驗：缺/壞值 fallback 而唔係顯示 "Invalid Date"
     const parsedTime = Date.parse(time);
@@ -123,7 +121,7 @@ export default async function handler(req, res) {
     const msg = [
       `🪷 <b>覺知畫布 — 新回饋</b>`,
       ``,
-      `📋 模式：${esc(modeLabel[mode] || mode)}`,
+      `📋 模式：${esc(feedbackModeLabel(mode, mode))}`,
       `💬 留言：${esc(safeComment)}`,
       `⏰ 時間：${esc(when.toLocaleString("zh-Hant", { timeZone: "Asia/Hong_Kong" }))}`,
       `📱 裝置：${esc((device || "未知").substring(0, 60))}`,
