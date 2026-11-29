@@ -1644,7 +1644,7 @@ function handleLanguageChange() {
   restoreCardUI(cardUIMode);
 }
 
-// ===== INIT =====
+// ===== TOOLS（顏色／大小／橡皮擦）＋ UNDO ＋ BREATH =====
 function initColors() {
   const bar = document.getElementById("colorBar");
   COLORS.forEach((c) => {
@@ -1848,7 +1848,7 @@ let eraserHoverPos = null;
 // === Anti-mistouch: edge dead zone (palm rejection) ===
 const EDGE_MARGIN = 20; // px from each edge — touches here are ignored
 
-// === APPLE DESIGN: Rubber-banding (§9) + Velocity handoff (§5-6) ===
+// === 筆觸常數與緩衝狀態（橡皮筋公式見下方 rubberband()） ===
 // 來源：apple-design skill — 畫布邊緣阻力 + 筆觸動量傳遞
 const RUBBER_BAND_CONSTANT = 0.55; // 橡皮筋阻力係數（越大越硬）
 const VELOCITY_HISTORY_SIZE = 5; // 追蹤最近 N 個 pointer 位置計算速度
