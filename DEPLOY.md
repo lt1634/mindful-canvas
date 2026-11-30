@@ -30,7 +30,7 @@ vercel deploy --prod --yes
 
 前置條件：
 
-- `vercel` CLI 已登入 —— ⚠️ **2026-11-30 實測 token 已過期**（`vercel whoami` 報 `The specified token is not valid`）。手動部署前要先 `vercel login`。
+- `vercel` CLI 已登入 —— 2026-11-30 曾過期，同日已重新 `vercel login`（裝置授權，`vercel whoami` 回 `lt1634`）。手動部署前如果再見 `token is not valid`，重跑 `vercel login` 就得。
 - `.vercel/project.json` 已 link 到 project `mindful-canvas`
 
 > **平時唔使手動部署**：push 到 `main` 會由 Vercel 嘅 git integration 自動部署（2026-11-30 實測：push 完約 1 分鐘就上線，`last-modified` 會跟住變）。手動嗰條路只係 fallback。
