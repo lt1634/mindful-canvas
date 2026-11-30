@@ -1,11 +1,13 @@
 # Mindful Canvas — AI Agent 上下文
 
+> **交接摘要** — 俾 AI agent 快速接手用，**唔係 SSOT**；事實以代碼同 [`governance/`](governance/) 為準（T6，2026-11-30）。
+
 > 交俾 Claude Code / Codex / Cursor Agent 快速接手本專案。
 
 ## 專案概要
 
 - **產品**：覺知畫布 Mindful Canvas™ — 中學生情緒出口 PWA（畫 + 解讀 + 卡片）
-- **入口**：三模式 — **禪繞唐卡**（12 款）/ **墨流畫布** / **自由畫布**
+- **入口**：三模式 — **禪繞唐卡**（14 款）/ **墨流畫布** / **自由畫布**
 - **架構**：[`index.html`](index.html)（殼）+ [`src/logic.js`](src/logic.js)（可測常數）+ [`js/app.js`](js/app.js)（執行）+ [`js/gallery.js`](js/gallery.js)（IndexedDB 藝廊）+ [`manifest.json`](manifest.json) + [`sw.js`](sw.js)
 - **規格**：[`PLAN.md`](PLAN.md) v6.0；視覺細節 [`V2_VISUAL_SPEC.md`](V2_VISUAL_SPEC.md)
 
@@ -89,7 +91,7 @@ Key: `mindful_canvas_sessions`（JSON 陣列）
 ## v2 狀態（2026-06）
 
 - ✅ Phase 0–4：歡迎氛圍、光尾、水墨、呼吸、UI 沉浸
-- ✅ 三模式：禪繞 12 款、墨流、自由畫布
+- ✅ 三模式：禪繞 14 款、墨流、自由畫布
 - ✅ v2.4 心靈藝廊（IndexedDB MVP）
 - ✅ 模組化：`src/logic.js` + `js/app.js` + `js/gallery.js`（deploy 須 copy `src/`）
 

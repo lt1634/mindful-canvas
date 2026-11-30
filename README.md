@@ -3,7 +3,7 @@
 > 用觸覺繪畫與心靈解讀，幫學生用「畫」代替「講」來處理壓力。  
 > ZenArt Lab · 零依賴 PWA · 完全在裝置上運行
 
-**線上體驗：** [https://lt1634.github.io/mindful-canvas/](https://lt1634.github.io/mindful-canvas/)
+**線上體驗：** [https://mindful-canvas-nine.vercel.app](https://mindful-canvas-nine.vercel.app)
 
 ---
 
@@ -129,6 +129,21 @@ Mindful Canvas™ / 覺知畫布™ 為 ZenArt Lab 商標。
 
 ## 開發備註
 
-- 規格真相：`PLAN.md`；視覺真相：`V2_VISUAL_SPEC.md`
+**文件地圖（邊個係 SSOT — T6，2026-11-30）**
+
+| 主題               | SSOT                                                                         |
+| ------------------ | ---------------------------------------------------------------------------- |
+| 產品規格           | [`PLAN.md`](PLAN.md)（v6.0）                                                 |
+| 視覺／設計語言     | [`V2_VISUAL_SPEC.md`](V2_VISUAL_SPEC.md)                                     |
+| 禪繞圖案規格       | [`ZEN_TEMPLATES.md`](ZEN_TEMPLATES.md)（實際資料：`src/zen-picker.js`）      |
+| 品牌               | [`BRAND.md`](BRAND.md)                                                       |
+| 部署               | [`DEPLOY.md`](DEPLOY.md)                                                     |
+| 測試／code review  | [`CODE_REVIEW.md`](CODE_REVIEW.md)                                           |
+| 版本紀錄           | [`CHANGELOG.md`](CHANGELOG.md)（完整歷史：`git log`）                        |
+| 用戶反饋           | [`FEEDBACK.md`](FEEDBACK.md)                                                 |
+| 創業習慣           | [`HABITS.md`](HABITS.md)                                                     |
+| **開發狀態／決策** | [`governance/`](governance/) — `TASK-POOL.md`、`DECISIONS.md`、`PROGRESS.md` |
+| AI agent 交接摘要  | [`CODEX_CONTEXT.md`](CODEX_CONTEXT.md)（**非 SSOT**，事實以代碼為準）        |
+
 - 盤點專案：`.cursor/skills/mindful-canvas-ops/SKILL.md`
 - 改動後記得 bump `sw.js` 內 `CACHE` 版本，方便 PWA 更新

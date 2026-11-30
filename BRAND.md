@@ -1,5 +1,7 @@
 # Mindful Canvas™ 覺知畫布 — Brand Guidelines
 
+> **SSOT** — 品牌規格唯一權威版本。重複副本 `Plan/Mindful Canvas Brand Guidelines.md` 已轉為 pointer（T6，2026-11-30）。
+
 > 版本：1.0
 > 日期：2026-06-07
 > 所有人：Tim Yuen / ZenArt Lab

@@ -1,5 +1,7 @@
 # Mindful Canvas — 禪繞圖案規格（ZEN_TEMPLATES）
 
+> **SSOT** — 禪繞圖案規格唯一權威版本；**實際模板資料**以 [`src/zen-picker.js`](src/zen-picker.js) 為準（T6，2026-11-30）。
+
 > **Cursor spec** — 禪繞唐卡跟畫功能。產品定位：**跟住畫** 為主，自由畫布為輔。  
 > 最後更新：2026-06-11
 

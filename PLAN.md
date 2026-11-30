@@ -1,5 +1,7 @@
 # Mindful Canvas 覺知畫布 — 完整開發文件
 
+> **SSOT（產品規格 v6.0，2026-06-08）** — 產品規格以本檔為準；**現行開發狀態／決策**以 [`governance/TASK-POOL.md`](governance/TASK-POOL.md) 同 [`governance/DECISIONS.md`](governance/DECISIONS.md) 為準，事實以代碼為準（T6，2026-11-30）。
+
 > 版本：v6.0
 > 日期：2026-06-08
 > 用途：交俾 AI Coding Agent（Claude Code / Codex）重建或修改整個 App

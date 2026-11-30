@@ -1,5 +1,7 @@
 # Mindful Canvas — Code Review & Testing 流程
 
+> **SSOT** — 測試／code review 流程唯一權威版本（T6，2026-11-30）。
+
 ## 快速命令
 
 ```bash
@@ -157,7 +159,7 @@ Trigger：Every day 09:00 GMT+8。Instructions 同每日盤點 Automation 設定
 
 ## 現況基線
 - v2.0 已上線；雙模式；CI push main 四關（lint/unit/E2E/Pages）
-- 線上：https://lt1634.github.io/mindful-canvas/
+- 線上：https://mindful-canvas-nine.vercel.app
 - 數據：長按歡迎頁「覺知畫布」3 秒匯出 mindful-canvas-sessions.json
 
 ## 每次必做

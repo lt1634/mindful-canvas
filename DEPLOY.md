@@ -1,5 +1,7 @@
 # Mindful Canvas 部署指引
 
+> **SSOT** — 部署流程唯一權威版本（T6，2026-11-30）。
+
 ## 本地測試
 
 ```bash
@@ -14,10 +16,10 @@ python3 -m http.server 8080
 > **2026-10-04 修正：原本呢度教 GitHub Pages，但嗰條路行唔通，已改為 Vercel。**
 > 兩個原因：
 >
-> 1. **GitHub Pages 免費版只支援 public repo** — 本 repo 係 `private`，開咗 Pages 都只會返回 `Site not found`。
+> 1. **GitHub Pages 免費版只支援 public repo** — 當時（2026-10-04）本 repo 係 `private`，開咗 Pages 都只會返回 `Site not found`。**2026-11-30 起 repo 已轉 public**，但原因 2 仍然成立，部署照舊用 Vercel。
 > 2. **GitHub Pages 係純靜態，跑唔到 `api/feedback.js`** — 反饋問卷會死。
 >
-> Vercel 兩個問題都冇：repo 可以保持 private，serverless function 照跑。
+> Vercel 兩個問題都冇：serverless function 照跑。repo 已於 2026-11-30 轉 `public`，唔影響 Vercel 部署。
 
 ### 1. 一條指令部署
 
@@ -73,11 +75,11 @@ curl -s -o /dev/null -w '%{http_code}\n' https://mindful-canvas-nine.vercel.app/
 
 ### 附：GitHub 點解唔得（留底，免得再試）
 
-repo `lt1634/mindful-canvas` 係 `private`，而你係**免費 plan**。GitHub 官方：
+2026-10-04 時 repo `lt1634/mindful-canvas` 係 `private`，而你係**免費 plan**。GitHub 官方：
 
 > _"Can I host a private repository using GitHub Pages with a free personal GitHub account? **No**, GitHub Pages is only available for public repositories when using a free personal account."_
 
-而轉 public 會曝露 `PLAN.md`（22KB 商業企劃）、`Plan/*.gdoc`（商業企劃與投資資本 Master Plan）、`HABITS.md`，以及 4 條提到囡囡嘅 commit（共 119 條歷史）。**唔值得。**
+**2026-11-30 更新：已轉 public。** 轉之前先做咗全歷史清洗（囡囡名／學校電郵／個人電郵，全新 clone 驗證 0 命中），見 [`governance/DECISIONS.md`](governance/DECISIONS.md) ADR-010。Pages 技術上而家可行，但部署維持 Vercel —— `api/feedback.js` 要 serverless function，Pages 跑唔到。
 
 ## 學校內網備案
 
