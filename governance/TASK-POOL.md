@@ -11,7 +11,7 @@
 | T11 | `governance/check.sh` ＋掛入 CI（7 條檢查，已反向驗證）                                                                                                              | 🔴          | T1–T3  | **done**                                               |
 | T4  | Feedback 語義收口：`app.js` 4 區 + `js/feedback.js` + `api/feedback.js` → 一個入口契約                                                                               | 🔴          | T0     | todo                                                   |
 | T5  | `js/app.js` 模組化（ADR-004，逐塊搬 + 逐塊測試）                                                                                                                     | 🔴 長線主菜 | T4     | todo                                                   |
-| T6  | 文檔權威化：根目錄 12 .md 標明 SSOT，其餘轉 pointer（沿用 `data/backlog/` 嘅 redirect 態）                                                                           | 🟡          | —      | todo                                                   |
+| T6  | 文檔權威化：根目錄 12 .md 標明 SSOT，其餘轉 pointer（沿用 `data/backlog/` 嘅 redirect 態）                                                                           | 🟡          | —      | **done** `8b286b6`                                     |
 | T7  | `sw.js` 快取清單改為構建時生成（消除手動 `?v=zen-vNN` bump）                                                                                                         | 🟡          | —      | todo                                                   |
 | T8  | `index.html` 內聯 gtag 移出（CSP 友善）                                                                                                                              | 🟡          | —      | todo                                                   |
 | T9  | 每拆一個模組 = 加一個測試檔（T5 隨附條件）                                                                                                                           | 🔴 防回歸   | T5     | todo                                                   |
@@ -27,4 +27,5 @@
 **第 1 輪完成定義（T1+T2+T3+T11）＝ ✅ 閉環**
 **第 2 輪（T12+T13+T4）＝ ✅ 閉環**（commit `88bdcbe` / `6c2afa5`）
 **第 3 輪（T14+T7+T15+T5-slice1）＝ ✅ 閉環**（`0d4254c` / `c0d6949` / `b77fd0a` / `bb72691`）
-**第 4 輪建議**：T5 slice 2（`ZEN_TEMPLATES` 依賴閉包搬移，先出依賴圖）→ T6（文檔權威化）→ T8（gtag 移出）。
+**第 4 輪（T6 文檔權威化）＝ ✅ 閉環**（`8b286b6`）
+**第 5 輪建議**：T8（`index.html` 內聯 gtag 移出，CSP 友善）→ T10（`Plan/` v4/v5/v6 歸檔）→ T5 slice 2（`ZEN_TEMPLATES` 依賴閉包搬移，**先出依賴圖**先搬）。

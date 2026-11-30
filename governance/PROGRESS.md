@@ -69,6 +69,26 @@ ci.yml ── lint/test/e2e；deploy job 有手動 cp 檔案複製清單
 
 ---
 
+## 第 4 輪 · 閉環記錄（2026-11-30，`main` 直接做）
+
+**T6 文檔權威化 = ✅ 閉環**（commit `8b286b6`）
+
+| 做咗乜                                                                                                                                                                    | 點驗                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 根目錄 10 個 `.md` 各加一行 banner（SSOT／非 SSOT／歷史規格）                                                                                                             | `head -5 *.md`                                             |
+| README「開發備註」→ **文件地圖**（11 個主題對應邊個係 SSOT）                                                                                                              | `check.sh` SAFETY 條仍 PASS（24 小時生命熱線聲明冇動）     |
+| `Plan/` 兩個**完全相同**嘅副本轉 pointer（`diff` 0 行差異：Brand Guidelines／創業習慣系統）                                                                               | 轉完各得 3 行 pointer                                      |
+| 修過時事實：README＋CODE_REVIEW 嘅 `github.io` 死 link（實測 **404**）→ Vercel；CODEX_CONTEXT `12 款`→`14 款`×2；DEPLOY 4 處「repo 係 `private`」→ 2026-11-30 已轉 public | `grep github.io *.md` = 0；線上 8 首歌 + og-share 實測 200 |
+| CHANGELOG 結構修復：H1 原本浮喺檔案中間 → 搬返頂部；v53.2 散文塊轉表格列；補 `v54.7` 今日條目                                                                             | `head CHANGELOG.md`                                        |
+
+**判斷記錄**：`PLAN.md` 先係新版（已標明語音移除、功能 ✅ 已實作），`Plan/Mindful Canvas 實戰計劃 v6.0.md` 係舊快照（仲寫住「語音待實現」）→ 根目錄為 SSOT，`Plan/` 嗰份留俾 T10 歸檔。
+
+**同輪運維（非 T 任務，詳見 CHANGELOG `v54.7`）**：倉庫轉 public（先做全歷史清洗，ADR-010）· 靜音被呼吸調制推翻 bug 修復 · 水波呼吸軌面板移除 · 3 首環境音＋og-share 入倉 · `feat/modularize` CI 修復（e2e 釘 ubuntu-24.04）。
+
+**未完（記低，唔阻塞）**：T8 gtag 移出 · T10 `Plan/` v4-v6 歸檔 · T5 slice 2（先出依賴閉包圖）· Vercel CLI token 過期（要 Tim 親手 `vercel login`）。
+
+---
+
 ## 第 3 輪 · 閉環記錄（2026-11-29，`main` 直接做）
 
 | 項目              | 內容                                                                                                                                                                                                                                                                                                          |
