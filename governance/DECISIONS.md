@@ -15,7 +15,7 @@
 
 ## ADR-002 · in-flight 改動處理 · **已批並執行**（2026-11-29，Tim 以 `/goal` 文本「ADR-002 已批方式」確認選 A）
 
-**執行結果**：8 檔 +1,600/−96 原樣 checkpoint → commit `139fea7`（**只在本地，未 push**）；4 個 untracked 媒體檔維持未追蹤。可 `git revert 139fea7` 一鍵回帶。
+**執行結果**：8 檔 +1,600/−96 原樣 checkpoint → commit `773e17a`（**只在本地，未 push**）；4 個 untracked 媒體檔維持未追蹤。可 `git revert 773e17a` 一鍵回帶。
 
 **背景**：工作樹有 8 檔未提交改動（+1,600/−96，主力係 `js/app.js +941`）。唔係我改嘅，我唔會郁佢。
 **選項**：
@@ -28,7 +28,7 @@
 
 ---
 
-## ADR-003 · `packageManager` 欄位統一 · **已批並執行**（commit `e976ef4`）
+## ADR-003 · `packageManager` 欄位統一 · **已批並執行**（commit `0c5fe55`）
 
 **決定建議**：以 **npm 為唯一**（CI 用 `npm ci`、倉庫只有 `package-lock.json`），刪 `packageManager: yarn@…` 欄位。
 **理由**：兩個 package manager 並存係典型 SSOT 違規；npm 已係實際依賴方。
@@ -62,7 +62,7 @@
 
 ---
 
-## ADR-007 · Feedback 語義收口（T4）· 已執行（commit `6c2afa5`）
+## ADR-007 · Feedback 語義收口（T4）· 已執行（commit `72f8a33`）
 
 **決定**：新建 `src/feedback-contract.js` 作 feedback 語義唯一權威：mode 枚舉、4 個固定中文標籤、`X-Feedback-Token`、兩個 meta 名、payload 鍵、兩個留言 cap、兩個 helper。`js/app.js`（module）、`js/feedback.js`（storage）、`api/feedback.js`（Vercel）三邊改為 import。
 **理由**：原狀態係同一張標籤表抄咗兩份（`MODE_LABELS` / `modeLabel`，字串逐個相同）、枚舉寫第三份、header/meta 名 client server 各寫一次 —— 改一個 mode 名要同時改兩個檔案，漏一邊就 Telegram 顯示原值。
@@ -71,7 +71,7 @@
 
 ---
 
-## ADR-008 · Lint 覆蓋率（T15）· 已執行（commit `b77fd0a`）
+## ADR-008 · Lint 覆蓋率（T15）· 已執行（commit `7ae7f4e`）
 
 **決定**：由 `eslint.config.js` 嘅 `ignores` 移除 `js/app.js` 同 `sw.js`，令 lint 覆蓋全部原始碼；`check.sh` 加 N11 防止有人再加返 ignore。
 **理由**：`js/app.js` 佔 57% LOC 卻一直被 ignore —— 「`eslint .` 0 問題」係假象（實際覆蓋 43%）。實測放番出嚟只係 29 個 warning、0 error，成本幾乎零。
@@ -80,7 +80,7 @@
 
 ---
 
-## ADR-009 · T5 模組化策略（更新 ADR-004）· slice 1 已執行（`bb72691`）
+## ADR-009 · T5 模組化策略（更新 ADR-004）· slice 1 已執行（`6ffd43c`）
 
 **決定**：逐塊搬，第一刀揀**零依賴純資料**（`ZEN_PICKER_ITEMS`＋`ZEN_TEMPLATE_META` → `src/zen-picker.js`）；下一刀先出 `ZEN_TEMPLATES` 嘅依賴閉包圖先搬。
 **理由**：`ZEN_TEMPLATES`（968 行）入面嘅 `steps` 引用 11 個 `drawZen*` helper 同 3 個常數 —— 冇閉包分析就搬會製造半成品，spec 明禁。
@@ -104,3 +104,22 @@
 
 **驗法**：由 GitHub **全新 bare clone** 再 `git cat-file --batch-all-objects` 全掃（479 blob ＋ 122 commit），四類敏感 pattern（囡囡名／學校電郵／個人 Gmail／第三方電郵）**0 命中**；`git rev-list --objects --all` 冇敏感檔名。改寫前備份 bundle 喺 `~/NS/backups/mindful-canvas-pre-rewrite-20261130.bundle`（31MB，`git bundle verify` 通過），`.gdoc` 另存 `~/NS/backups/mindful-canvas-gdoc/`。改寫會令所有舊 SHA 失效 —— 所以第 5 步必須做，否則 ADR 引用全部變死鏈。
 **已知殘留**：清洗前曾經 force push 過一次，GitHub 端可能仍有 2 個已 unreachable 嘅 commit 物件（含真電郵）—— API 清唔到，只能靠 GitHub GC。倉庫一直保持 private 直至全新 clone 驗證 0 命中先轉 public，嗰啺 SHA 從未公開。
+
+## ADR-011 · 理財紅線外洩：REFERENCES/ 整目錄移出 · 已執行（2026-11-30）
+
+**決定**：`REFERENCES/`（12 個已跟蹤檔）由 HEAD 移除，並由全歷史清洗 `vix-framework.md`；倉庫先轉 private 清洗、驗證 0 命中後先轉返 public。
+
+**理由**：`REFERENCES/vix-framework.md` 內含 Tim 實際持倉與資金計劃（股票代碼＋股數、可動用金額、買入部署），而 Vercel 無 `outputDirectory` 設定＝成個 repo root 都 serve，實測網站同 GitHub raw 均 HTTP 200。入倉日 2026-06-08（`d9d7951`）。
+
+**點解之前嘅掃描冇捉到**：ADR-010 嘅清洗範圍係四類（囡囡名／學校電郵／個人電郵／第三方電郵），冇包理財數字；其後嘅紅線詞表亦冇包「持有／股／金額」→ 0 命中屬假綠燈。**教訓：詞表要連「資產類」pattern 一齊維護。**
+
+**反對方案**：
+
+- 只 `git rm` 唔清歷史 → GitHub 舊 SHA 仍然 fetch 到，等如冇清（已否決）
+- 只刪 `vix-framework.md` 保留其餘 REFERENCES → 佢已證明呢個目錄會收留唔應該公開嘅嘢，一併移出（已採納：整目錄移出）
+
+**驗法**：① 止血後網站 URL 應 404；② 全新 bare clone 掃檔名 `vix-framework` 同三類持倉特徵（股數、可動用金額、代碼＋股數組合）→ 0 命中；③ `npm run validate` ＋ `governance/check.sh` 全綠；④ 轉 public 後匿名 API 確認 visibility。
+
+**⚠ 自我中招記錄**：本 ADR 初稿將上述 pattern 嘅**字面值**寫咗入「驗法」一段（等如將敏感值重新寫入 governance 檔），由全新 clone 掃描先至捉到 —— 同 ADR-010 初稿係同一個招，第二次。**規則再強調：本檔一律只寫類別，唔寫敏感值本身；連「用嚟驗證嘅 pattern」都唔例外。**
+
+**備份**：`~/NS/backups/mindful-canvas-references-20261130/`（12 檔）＋ `~/NS/backups/mindful-canvas-pre-vixpurge-20261130.bundle`（33MB，`git bundle verify` 通過）。

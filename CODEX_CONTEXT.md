@@ -104,7 +104,7 @@ Key: `mindful_canvas_sessions`（JSON 陣列）
 ## Hermes `/goal`（模糊任務 → 5 元素 + Rubric）
 
 - Skill：`.cursor/skills/goal/SKILL.md`（v2：Provenance gate、凍結區自動注入）
-- Rubric：`REFERENCES/hermes/rubrics/mindful-canvas.md`、`mindful-retention-rubric.md`（防 bait）
+- Rubric：已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/）（防 bait）
 - Parked ideas：`data/backlog/retention-ideas.md`
-- 範例：`REFERENCES/hermes/examples/goal-touch-latency.md`
+- 範例：已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/）
 - 部署到 Hermes：`cp` 至 `~/NS/runtime/hermes/skills/goal/` 與 `data/rubrics/`

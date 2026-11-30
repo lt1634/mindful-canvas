@@ -46,7 +46,6 @@ mindful-canvas/
 ├── CHANGELOG.md        ← 版本紀錄
 ├── FEEDBACK.md         ← 用戶反饋紀錄
 ├── CODEX_CONTEXT.md    ← 交俾 AI Coding Agent 嘅上下文文件
-└── REFERENCES/
     ├── christy-noverba.md
     ├── love-psychology-buddhism.md
     └── vix-framework.md

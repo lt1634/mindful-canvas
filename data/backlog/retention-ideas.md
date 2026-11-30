@@ -2,7 +2,7 @@
 
 > 來源：外部 retention 長文（provenance = **④ 純拍腦**，夾 Headspace/Calm/Insight Timer case）  
 > 狀態：**全部 PARK**。Park ≠ 做。等下週漏斗數據出咗，由 `/plan` 對住 drop-off 揀。  
-> 鐵律：任何一條搬出嚟做之前，必須過 [`REFERENCES/hermes/rubrics/mindful-retention-rubric.md`](../REFERENCES/hermes/rubrics/mindful-retention-rubric.md)。
+> 鐵律：任何一條搬出嚟做之前，必須過 `mindful-retention-rubric.md`（已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/））。
 
 ---
 

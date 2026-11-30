@@ -116,7 +116,7 @@ bash .cursor/skills/mindful-canvas-ops/scripts/audit.sh
 
 用戶要設 Cursor Automation 時，讀 [`automate` skill](file:///Users/newmac/.cursor/skills-cursor/automate/SKILL.md) 並用 plain language 起草。
 
-用戶打 `/goal` 或交模糊改動任務時，讀 [`.cursor/skills/goal/SKILL.md`](../goal/SKILL.md)（v2），並載入 [`REFERENCES/hermes/rubrics/`](../../../REFERENCES/hermes/rubrics/)。
+用戶打 `/goal` 或交模糊改動任務時，讀 [`.cursor/skills/goal/SKILL.md`](../goal/SKILL.md)（v2），並載入 rubrics（已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/））。
 
 | 節奏       | 觸發                | Agent 做乜                                  |
 | ---------- | ------------------- | ------------------------------------------- |
@@ -131,7 +131,7 @@ bash .cursor/skills/mindful-canvas-ops/scripts/audit.sh
 
 - 競品：Calm/Headspace 留存痛點（見 Plan v4）
 - 技術：iOS Web Speech 限制、學校 WiFi 封鎖 Pages 備案
-- 內容：REFERENCES/christy-noverba.md、love-psychology-buddhism.md
+- 內容：christy-noverba.md、love-psychology-buddhism.md（已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/））
 
 Research 結果放報告「Research」一節，每點附**對產品嘅一個具體建議**。
 

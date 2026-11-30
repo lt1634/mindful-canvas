@@ -52,12 +52,12 @@ Tim 打 `/goal <任務>`，或交一個會改 code / UI / 內容嘅模糊任務�
 - ❌ 唔加新功能（除非 goal 明寫「新功能」且 provenance 過 gate）
 - ✅ 改動產品：**CHANGELOG** + **`sw.js` CACHE bump**（`zen-vNN`）+ `index.html` / `js/*` query 同步
 
-完整 Rubric：[`REFERENCES/hermes/rubrics/mindful-canvas.md`](../../../REFERENCES/hermes/rubrics/mindful-canvas.md)
+完整 Rubric：`mindful-canvas.md`（已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/））
 
 ## Step 2 — 載入 Rubric
 
 - UI / 設計 / 內容 / PWA → 載入 `mindful-canvas.md`
-- 任何可能加「留存機制」→ **額外**載入 [`mindful-retention-rubric.md`](../../../REFERENCES/hermes/rubrics/mindful-retention-rubric.md)（防 engagement-bait）
+- 任何可能加「留存機制」→ **額外**載入 `mindful-retention-rubric.md`（已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/）；防 engagement-bait）
 - 冇現成 rubric → 即場用 4 維度建 Pass/Fail
 
 ## Step 3 — 執行：Review 與 Fix 分開
@@ -100,7 +100,7 @@ Tim 打 `/goal <任務>`，或交一個會改 code / UI / 內容嘅模糊任務�
 
 ## 範例
 
-[`REFERENCES/hermes/examples/goal-touch-latency.md`](../../../REFERENCES/hermes/examples/goal-touch-latency.md)
+`goal-touch-latency.md`（已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/））
 
 ## 與 `/plan` 的關係（階段 3，未實作）
 
@@ -113,4 +113,4 @@ GA 有數之前，`/plan` 只應產出「等數據」或「校內測試」類 go
 
 ## Hermes 部署路徑（可選）
 
-Copy 本檔到 `~/NS/runtime/hermes/skills/goal/SKILL.md`；rubrics 到 `~/NS/runtime/hermes/data/rubrics/`（與 repo `REFERENCES/hermes/rubrics/` 保持同步）。
+Copy 本檔到 `~/NS/runtime/hermes/skills/goal/SKILL.md`；rubrics 原本喺 repo `REFERENCES/hermes/rubrics/`，已移出（已隨 REFERENCES/ 移出倉庫（2026-11-30，見 ADR-011；本地備份 ~/NS/backups/mindful-canvas-references-20261130/））。
